@@ -289,6 +289,9 @@ class RiskModel(ModelEngine):
                                 stop_loss_pct: float) -> float:
         """Calculate position size using Kelly-inspired sizing"""
         max_position = portfolio_value * 0.25  # Max 25% per position
+        if stop_loss_pct <= 0:
+            # No distance to the stop means the risk-based size is undefined: take no position
+            return 0.0
         risk_based_size = (portfolio_value * risk_per_trade) / stop_loss_pct
         return min(max_position, risk_based_size)
     
@@ -423,6 +426,8 @@ class MultiModelEngine:
         position_size = self.risk_model.calculate_position_size(
             portfolio_value, risk_per_trade, stop_loss_pct
         )
+        if position_size <= 0:
+            return None
         size_pct = position_size / portfolio_value
         
         # Create signals list
@@ -641,7 +646,8 @@ class PerformanceAnalytics:
             sharpe = 0
         
         # Max drawdown
-        cumulative = np.cumsum(self.returns)
+        # Start from the 0.0 baseline so a loss on the first trade counts as a drawdown
+        cumulative = np.concatenate(([0.0], np.cumsum(self.returns)))
         peak = np.maximum.accumulate(cumulative)
         drawdowns = cumulative - peak
         max_drawdown = abs(np.min(drawdowns)) if len(drawdowns) > 0 else 0
@@ -773,6 +779,9 @@ class EnhancedAIAnalyst:
                 else:
                     pnl = (trade.entry_price - exit_price) * trade.size_pct * self.risk_manager.current_capital / trade.entry_price
                 
+                # Size the position on the capital it was opened with, before the P&L is booked
+                position_size = trade.size_pct * self.risk_manager.current_capital
+
                 # Record to risk manager
                 self.risk_manager.record_trade(pnl)
                 
@@ -780,7 +789,7 @@ class EnhancedAIAnalyst:
                 duration = (datetime.now() - trade.created_at).total_seconds() / 3600
                 self.analytics.record_trade(
                     trade.entry_price, exit_price, trade.direction,
-                    trade.size_pct * self.risk_manager.current_capital, duration
+                    position_size, duration
                 )
                 
                 self.active_trades.remove(trade)

@@ -83,15 +83,24 @@ def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
 def calculate_metrics(df: pd.DataFrame) -> dict:
     """Calculate key financial metrics."""
     returns = df['Close'].pct_change().dropna()
-    
+    annual_return = returns.mean() * 252
+    volatility = returns.std() * np.sqrt(252)
+    # Zero or undefined volatility makes annual_return / volatility NaN or ±Infinity.
+    if volatility > 0 and np.isfinite(annual_return):
+        sharpe = annual_return / volatility
+    else:
+        sharpe = 0.0
+    if not np.isfinite(sharpe):
+        sharpe = 0.0
+
     return {
         'current_price': df['Close'].iloc[-1],
         'prev_close': df['Close'].iloc[-2],
         'change': df['Close'].iloc[-1] - df['Close'].iloc[-2],
         'change_pct': ((df['Close'].iloc[-1] / df['Close'].iloc[-2]) - 1) * 100,
-        'annual_return': returns.mean() * 252,
-        'volatility': returns.std() * np.sqrt(252),
-        'sharpe': (returns.mean() * 252) / (returns.std() * np.sqrt(252)),
+        'annual_return': annual_return,
+        'volatility': volatility,
+        'sharpe': sharpe,
         'max_drawdown': ((df['Close'] / df['Close'].cummax()) - 1).min(),
         'high_52w': df['Close'].max(),
         'low_52w': df['Close'].min(),

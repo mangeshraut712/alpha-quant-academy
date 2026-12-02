@@ -2,7 +2,6 @@
 
 import importlib
 import importlib.util
-import math
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -65,9 +64,11 @@ def test_zero_cost_basis_does_not_report_nan(capsys):
     assert row["Cost Basis"] == pytest.approx(0.0)
     assert row["Current Value"] == pytest.approx(250.0)
     assert row["Gain/Loss"] == pytest.approx(250.0)
-    assert math.isfinite(row["Return %"])
+    assert row["Return %"] == pytest.approx(0.0)
 
     tracker.portfolio_summary(frame)
     report = capsys.readouterr().out
+    assert "Total Return:        +0.00%" in report
+    assert "+0.0%" in report
     assert "nan" not in report.lower()
     assert "inf" not in report.lower()

@@ -55,7 +55,7 @@ def calculate_portfolio_value():
         cost_basis = shares * avg_cost
         current_value = shares * current_price
         gain_loss = current_value - cost_basis
-        # A zero cost basis makes the percentage undefined. NaN renders as "nan%".
+        # No cost makes a percentage undefined. Report 0; the dollar gain stays in Gain/Loss.
         return_pct = (gain_loss / cost_basis) * 100 if cost_basis else 0.0
         
         data.append({

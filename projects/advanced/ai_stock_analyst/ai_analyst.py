@@ -533,50 +533,6 @@ class AIStockAnalyst:
 
 
 # ============================================================
-# CLI Interface
-# ============================================================
-
-def main():
-    """Main CLI interface."""
-    import argparse
-    
-    parser = argparse.ArgumentParser(description='AI-Powered Stock Analysis Toolkit')
-    parser.add_argument('--feature', type=int, choices=range(1, 8), required=True,
-                       help='Feature number (1-7)')
-    parser.add_argument('--stock', type=str, required=True,
-                       help='Stock ticker symbol')
-    parser.add_argument('--period', type=str, default='6mo',
-                       help='Time period for analysis')
-    parser.add_argument('--strategy', type=str, default='swing',
-                       choices=['intraday', 'swing', 'position'],
-                       help='Trading strategy type')
-    parser.add_argument('--risk', type=str, default='moderate',
-                       choices=['conservative', 'moderate', 'aggressive'],
-                       help='Risk level')
-    
-    args = parser.parse_args()
-    
-    analyst = AIStockAnalyst(args.stock)
-    
-    features = {
-        1: ('Personal Market Analyst', lambda: analyst.fundamental_analysis()),
-        2: ('Technical Chart Breakdown', lambda: analyst.technical_analysis(args.period)),
-        3: ('Trading Strategy Simulator', lambda: analyst.simulate_strategy(args.strategy, args.risk)),
-    }
-    
-    if args.feature in features:
-        name, func = features[args.feature]
-        print(f"\n🤖 Running: {name}\n")
-        func()
-    else:
-        print(f"Feature {args.feature} is under construction. Check back soon!")
-
-
-if __name__ == "__main__":
-    main()
-
-
-# ============================================================
 # Integration of Advanced Features (4-7)
 # ============================================================
 
@@ -632,7 +588,7 @@ def run_daily_brain():
     brain.generate_daily_routine()
 
 
-# Update main() to include new features
+# CLI Interface (features 1-7)
 def main():
     """Main CLI interface."""
     import argparse

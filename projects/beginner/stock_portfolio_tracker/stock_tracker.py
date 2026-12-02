@@ -55,7 +55,8 @@ def calculate_portfolio_value():
         cost_basis = shares * avg_cost
         current_value = shares * current_price
         gain_loss = current_value - cost_basis
-        return_pct = (gain_loss / cost_basis) * 100 if cost_basis else float("nan")
+        # A zero cost basis makes the percentage undefined. NaN renders as "nan%".
+        return_pct = (gain_loss / cost_basis) * 100 if cost_basis else 0.0
         
         data.append({
             'Ticker': ticker,
@@ -76,7 +77,7 @@ def portfolio_summary(df):
     total_cost = df['Cost Basis'].sum()
     total_value = df['Current Value'].sum()
     total_gain = df['Gain/Loss'].sum()
-    total_return = (total_gain / total_cost) * 100 if total_cost else float("nan")
+    total_return = (total_gain / total_cost) * 100 if total_cost else 0.0
     
     print("\n" + "=" * 60)
     print("📊 PORTFOLIO SUMMARY")

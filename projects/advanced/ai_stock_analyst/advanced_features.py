@@ -299,18 +299,22 @@ class StockScreener:
         """Score financial health (0-100)."""
         score = 50
         
-        current_ratio = info.get('currentRatio', 0)
-        if current_ratio and current_ratio > 2:
-            score += 20
-        elif current_ratio and current_ratio < 1:
-            score -= 20
-        
-        debt_equity = info.get('debtToEquity', 0)
-        if debt_equity and debt_equity < 50:
-            score += 15
-        elif debt_equity and debt_equity > 150:
-            score -= 15
-        
+        # A reported 0 is a real value (a debt-free company); only a missing field is skipped
+        current_ratio = info.get('currentRatio')
+        if current_ratio is not None:
+            if current_ratio > 2:
+                score += 20
+            elif current_ratio < 1:
+                score -= 20
+
+        debt_equity = info.get('debtToEquity')
+        if debt_equity is not None:
+            if 0 <= debt_equity < 50:
+                score += 15
+            elif debt_equity > 150 or debt_equity < 0:
+                # Negative D/E means negative shareholder equity, not low leverage
+                score -= 15
+
         fcf = info.get('freeCashflow', 0)
         if fcf and fcf > 0:
             score += 15

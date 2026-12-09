@@ -4,62 +4,50 @@ import { motion } from 'framer-motion';
 const datasets = [
     {
         id: 1,
-        name: "S&P 500 Historical Data",
-        description: "Complete historical price data for all S&P 500 companies including OHLCV, splits, and dividends.",
+        name: "Sample Stock Prices",
+        description: "Practice reading daily open, high, low, close, and volume columns.",
         icon: TrendingUp,
-        format: "CSV",
-        size: "50MB+",
-        records: "10M+ rows",
+        file: "sample_stock_prices.csv",
         gradient: "from-blue-500 to-cyan-500"
     },
     {
         id: 2,
-        name: "SEC Financial Filings",
-        description: "Quarterly and annual financial statements, balance sheets, and income statements from SEC EDGAR.",
+        name: "Sample Portfolio",
+        description: "Explore holdings, quantities, and sectors in a practice portfolio.",
         icon: FileSpreadsheet,
-        format: "JSON/XML",
-        size: "100MB+",
-        records: "50K+ filings",
+        file: "sample_portfolio.csv",
         gradient: "from-emerald-500 to-teal-500"
     },
     {
         id: 3,
-        name: "Crypto Market Data",
-        description: "Real-time and historical cryptocurrency prices, trading volumes, and market cap data.",
+        name: "Financial Ratios",
+        description: "Explore the columns used in the financial-ratios exercises.",
         icon: DollarSign,
-        format: "API",
-        size: "Live",
-        records: "1000+ coins",
+        file: "financial_ratios.csv",
         gradient: "from-orange-500 to-amber-500"
     },
     {
         id: 4,
         name: "Economic Indicators",
-        description: "Federal Reserve data including GDP, inflation, unemployment, and interest rates.",
+        description: "Work with the included economic indicators table.",
         icon: BarChart3,
-        format: "CSV/API",
-        size: "10MB+",
-        records: "500+ indicators",
+        file: "economic_indicators.csv",
         gradient: "from-violet-500 to-purple-500"
     },
     {
         id: 5,
-        name: "News Sentiment Data",
-        description: "Pre-processed financial news with sentiment scores for NLP and trading signal research.",
+        name: "Transaction History",
+        description: "Practice reading example transaction records.",
         icon: Globe,
-        format: "JSON",
-        size: "25MB+",
-        records: "100K+ articles",
+        file: "transaction_history.csv",
         gradient: "from-pink-500 to-rose-500"
     },
     {
         id: 6,
-        name: "Options Chain Data",
-        description: "Historical options data including Greeks, implied volatility, and open interest.",
+        name: "Sample Options Chain",
+        description: "Inspect the columns in the example options chain.",
         icon: TrendingUp,
-        format: "CSV",
-        size: "75MB+",
-        records: "5M+ contracts",
+        file: "sample_options_chain.csv",
         gradient: "from-indigo-500 to-blue-500"
     },
 ];
@@ -78,7 +66,7 @@ const DataSection = () => {
                 <h2 className="text-3xl md:text-4xl font-black tracking-tight mb-2 text-slate-900 dark:text-white">
                     Financial Datasets
                 </h2>
-                <p className="text-slate-600 dark:text-slate-400">Real-world data for learning and building projects</p>
+                <p className="text-slate-600 dark:text-slate-400">Practice files included in this repository; not a live or comprehensive data feed.</p>
             </div>
 
             {/* Datasets Grid */}
@@ -99,17 +87,12 @@ const DataSection = () => {
                             <div className="flex-1 min-w-0">
                                 <h3 className="font-bold text-slate-900 dark:text-white mb-1 truncate">{dataset.name}</h3>
                                 <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mb-3">{dataset.description}</p>
-                                <div className="flex flex-wrap gap-2">
-                                    <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                                        {dataset.format}
-                                    </span>
-                                    <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                                        {dataset.size}
-                                    </span>
-                                    <span className="px-2 py-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-[10px] font-bold text-slate-600 dark:text-slate-400">
-                                        {dataset.records}
-                                    </span>
-                                </div>
+                                <a
+                                    href={`https://github.com/mangeshraut712/alpha-quant-academy/blob/main/data/${dataset.file}`}
+                                    className="text-xs font-semibold text-emerald-700 underline dark:text-emerald-300"
+                                >
+                                    {dataset.file}
+                                </a>
                             </div>
                         </div>
                     </motion.div>
@@ -124,7 +107,7 @@ const DataSection = () => {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:shadow-lg hover:shadow-emerald-500/25 transition-all"
                 >
-                    Explore All Datasets <ExternalLink className="w-4 h-4" />
+                    Open sample data in Binder <ExternalLink className="w-4 h-4" />
                 </a>
             </div>
         </section>

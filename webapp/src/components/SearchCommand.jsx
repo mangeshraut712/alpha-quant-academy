@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
     Search, BookOpen, Clock, PlayCircle, FileText,
@@ -40,15 +40,20 @@ const SearchCommand = memo(function SearchCommand() {
         return matchesQuery && matchesFilter;
     });
 
-    // Keyboard shortcut: Cmd+K
-    if (typeof window !== 'undefined') {
-        window.addEventListener('keydown', (e) => {
+    useEffect(() => {
+        function handleKeyDown(e) {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
                 setIsOpen(true);
+            } else if (isOpen && e.key === 'Escape') {
+                e.preventDefault();
+                setIsOpen(false);
             }
-        }, { once: true });
-    }
+        }
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [isOpen]);
 
     return (
         <>

@@ -11,7 +11,10 @@ import { cn } from '../lib/utils';
 // Gamification: XP, Streaks, Achievements, Leaderboard
 const GamificationPanel = memo(function GamificationPanel() {
     const [activeTab, setActiveTab] = useState('progress');
-    const { completedModules } = useCurriculumStore();
+    const { completedModules, getTrackProgress } = useCurriculumStore();
+    const hasCompletedTrack = curriculumData.tracks.some(track =>
+        track.modules.length > 0 && getTrackProgress(track).percentage === 100
+    );
 
     // Calculate XP (100 XP per module)
     const totalXP = completedModules.length * 100;
@@ -26,7 +29,7 @@ const GamificationPanel = memo(function GamificationPanel() {
     // Achievements
     const achievements = [
         { id: 'first_module', name: 'First Steps', desc: 'Complete your first module', icon: Star, unlocked: completedModules.length >= 1, xp: 50 },
-        { id: 'track_complete', name: 'Track Master', desc: 'Complete an entire track', icon: Trophy, unlocked: false, xp: 500 },
+        { id: 'track_complete', name: 'Track Master', desc: 'Complete an entire track', icon: Trophy, unlocked: hasCompletedTrack, xp: 500 },
         { id: 'week_streak', name: 'Week Warrior', desc: '7-day learning streak', icon: Flame, unlocked: longestStreak >= 7, xp: 200 },
         { id: 'half_curriculum', name: 'Halfway There', desc: 'Complete 50% of curriculum', icon: Target, unlocked: completedModules.length >= 13, xp: 1000 },
         { id: 'all_projects', name: 'Project Pro', desc: 'Complete all 3 projects', icon: Award, unlocked: false, xp: 750 },

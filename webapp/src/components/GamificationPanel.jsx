@@ -13,7 +13,7 @@ const GamificationPanel = memo(function GamificationPanel() {
     const [activeTab, setActiveTab] = useState('progress');
     const { completedModules, getTrackProgress } = useCurriculumStore();
     const hasCompletedTrack = curriculumData.tracks.some(track =>
-        track.modules.length > 0 && getTrackProgress(track).percentage === 100
+        getTrackProgress(track).percentage === 100
     );
 
     // Calculate XP (100 XP per module)
@@ -167,10 +167,7 @@ const GamificationPanel = memo(function GamificationPanel() {
                         <h3 className="font-bold text-lg mb-4 text-slate-900 dark:text-white">Track Progress</h3>
                         <div className="space-y-4">
                             {curriculumData.tracks.map((track) => {
-                                const trackModulesCompleted = track.modules.filter(m =>
-                                    useCurriculumStore.getState().completedModules.includes(`${track.id}-${m.name}`)
-                                ).length;
-                                const percent = (trackModulesCompleted / track.modules.length) * 100;
+                                const { completed: trackModulesCompleted, percentage: percent } = getTrackProgress(track);
 
                                 return (
                                     <div key={track.id}>

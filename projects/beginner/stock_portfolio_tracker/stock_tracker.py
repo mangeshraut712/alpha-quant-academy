@@ -55,7 +55,7 @@ def calculate_portfolio_value():
         cost_basis = shares * avg_cost
         current_value = shares * current_price
         gain_loss = current_value - cost_basis
-        # No cost makes a percentage undefined. Report 0; the dollar gain stays in Gain/Loss.
+        # Keep the numeric column finite. The summary shows N/A for a zero basis.
         return_pct = (gain_loss / cost_basis) * 100 if cost_basis else 0.0
         
         data.append({
@@ -77,7 +77,7 @@ def portfolio_summary(df):
     total_cost = df['Cost Basis'].sum()
     total_value = df['Current Value'].sum()
     total_gain = df['Gain/Loss'].sum()
-    total_return = (total_gain / total_cost) * 100 if total_cost else 0.0
+    total_return = f"{total_gain / total_cost:+.2%}" if total_cost else "N/A"
     
     print("\n" + "=" * 60)
     print("📊 PORTFOLIO SUMMARY")
@@ -85,7 +85,7 @@ def portfolio_summary(df):
     print(f"\n💰 Total Cost Basis:    ${total_cost:,.2f}")
     print(f"💵 Current Value:       ${total_value:,.2f}")
     print(f"📈 Total Gain/Loss:     ${total_gain:+,.2f}")
-    print(f"📊 Total Return:        {total_return:+.2f}%")
+    print(f"📊 Total Return:        {total_return}")
     print("\n" + "-" * 60)
     print("\n📋 HOLDINGS BREAKDOWN:\n")
     
@@ -98,6 +98,7 @@ def portfolio_summary(df):
     display_df['Gain/Loss'] = display_df['Gain/Loss'].apply(lambda x: f"${x:+,.2f}")
     display_df['Return %'] = display_df['Return %'].apply(lambda x: f"{x:+.1f}%")
     
+    display_df.loc[df['Cost Basis'] == 0, 'Return %'] = 'N/A'
     print(display_df.to_string(index=False))
 
 

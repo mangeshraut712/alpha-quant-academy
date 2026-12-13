@@ -68,7 +68,8 @@ def test_zero_cost_basis_does_not_report_nan(capsys):
 
     tracker.portfolio_summary(frame)
     report = capsys.readouterr().out
-    assert "Total Return:        +0.00%" in report
-    assert "+0.0%" in report
+    assert "Total Return:        N/A" in report
+    assert "N/A" in next(line for line in report.splitlines() if "GIFT" in line)
+    assert "+0.0%" not in report
     assert "nan" not in report.lower()
     assert "inf" not in report.lower()

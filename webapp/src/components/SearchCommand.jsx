@@ -44,7 +44,7 @@ const SearchCommand = memo(function SearchCommand() {
         function handleKeyDown(e) {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
-                setIsOpen(true);
+                setIsOpen(open => !open);
             } else if (isOpen && e.key === 'Escape') {
                 e.preventDefault();
                 setIsOpen(false);

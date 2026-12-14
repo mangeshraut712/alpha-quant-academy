@@ -11,10 +11,12 @@ Enhanced version inspired by nof1.ai Alpha Arena concepts:
 
 from __future__ import annotations
 
+import copy
 import random
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime
+from uuid import uuid4
 
 import numpy as np
 
@@ -437,7 +439,7 @@ class MultiModelEngine:
         ]
         
         return TradeProposal(
-            id=f"prop_{ticker}_{datetime.now().strftime('%Y%m%d%H%M%S')}",
+            id=f"prop_{ticker}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{uuid4().hex}",
             ticker=ticker,
             direction=direction,
             entry_price=entry_price,
@@ -837,23 +839,28 @@ class EnhancedAIAnalyst:
 
 class MarketBacktester:
     """
-    Backtesting engine to simulate strategy performance over time.
-    Provides realistic win/loss probabilities based on consensus confidence.
+    Run synthetic, randomly sampled demo scenarios on a copied snapshot.
+    Outcomes do not estimate historical or live strategy performance.
     """
     def __init__(self, analyst: EnhancedAIAnalyst):
         self.analyst = analyst
         self.history = []
 
     def run_simulation(self, ticker: str, iterations: int = 20):
-        """Simulate multiple trading scenarios to test strategy robustness"""
+        """Run synthetic scenarios on an isolated copy of the supplied snapshot.
+
+        These random demo outcomes do not estimate historical or live strategy
+        performance. The supplied analyst retains its state, including on failure.
+        """
+        analyst = copy.deepcopy(self.analyst)
         print(f"\n🚀 STARTING BACKTEST SIMULATION: {ticker} ({iterations} iterations)")
         print(f"─{'─'*70}")
         
         # Temporarily relax risk limits for simulation
-        original_cooldown = self.analyst.risk_manager.cooldown_seconds
-        original_max_trades = self.analyst.risk_manager.max_trades_per_day
-        self.analyst.risk_manager.cooldown_seconds = 0
-        self.analyst.risk_manager.max_trades_per_day = iterations + 10
+        original_cooldown = analyst.risk_manager.cooldown_seconds
+        original_max_trades = analyst.risk_manager.max_trades_per_day
+        analyst.risk_manager.cooldown_seconds = 0
+        analyst.risk_manager.max_trades_per_day = iterations + 10
         
         for i in range(iterations):
             # Simulate shifting market conditions
@@ -879,18 +886,18 @@ class MarketBacktester:
             }
             
             # 1. Run Analysis
-            self.analyst.analyze_stock(ticker, data)
+            analyst.analyze_stock(ticker, data)
             
             # 2. Generate Proposal
-            proposal = self.analyst.generate_trade_proposal(ticker, data)
+            proposal = analyst.generate_trade_proposal(ticker, data)
             
             if proposal:
                 # 3. Auto-approve for backtest
-                self.analyst.approve_proposal(proposal.id)
+                analyst.approve_proposal(proposal.id)
                 
                 # 4. Simulate Outcome based on confidence
-                # Higher confidence = higher win probability
-                win_prob = proposal.confidence * 0.8  # Max 80% real-world win prob
+                # Synthetic demo rule, not an empirically calibrated win probability.
+                win_prob = proposal.confidence * 0.8
                 is_win = random.random() < win_prob
                 
                 if is_win:
@@ -899,17 +906,17 @@ class MarketBacktester:
                     exit_price = proposal.stop_loss
                 
                 # 5. Close Trade
-                self.analyst.close_trade(proposal.id, exit_price)
+                analyst.close_trade(proposal.id, exit_price)
                 
                 if (i + 1) % 5 == 0:
                     print(f"  Processed {i+1}/{iterations} iterations...")
 
         # Restore original limits
-        self.analyst.risk_manager.cooldown_seconds = original_cooldown
-        self.analyst.risk_manager.max_trades_per_day = original_max_trades
+        analyst.risk_manager.cooldown_seconds = original_cooldown
+        analyst.risk_manager.max_trades_per_day = original_max_trades
 
         print("\n✅ Simulation Complete!")
-        print(self.analyst.get_performance_report())
+        print(analyst.get_performance_report())
 
 
 def demo():

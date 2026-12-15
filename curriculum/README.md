@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Python Finance Academy curriculum is organized into **6 progressive tracks** with **22 comprehensive modules**.
+The Alpha Quant Academy curriculum roadmap spans **six tracks**. A link is shown only when a notebook is available in this repository.
 
 ## 🎯 Learning Philosophy
 
@@ -18,72 +18,66 @@ The Python Finance Academy curriculum is organized into **6 progressive tracks**
 
 | Module | Topics | Status | Link |
 |--------|--------|--------|------|
-| 1.1 Python Basics | Variables, operators, strings, I/O | ✅ Complete | [→](01-fundamentals/01-python-basics/) |
-| 1.2 Data Structures | Lists, dicts, tuples, sets | 🚧 In Progress | [→](01-fundamentals/02-data-structures/) |
-| 1.3 Control Flow | If/else, loops, comprehensions | 🚧 In Progress | [→](01-fundamentals/03-control-flow/) |
-| 1.4 Functions & Classes | Functions, OOP, decorators | 🚧 In Progress | [→](01-fundamentals/04-functions-classes/) |
-| 1.5 Best Practices | PEP 8, Git, testing | 📋 Planned | [→](01-fundamentals/05-best-practices/) |
+| 1.1 Python Basics | Variables, operators, strings, I/O | ✅ Complete | [→](01-fundamentals/01-python-basics/01_python_basics.ipynb) |
+| 1.2 Data Structures | Lists, dicts, tuples, sets | 🚧 In Progress | [→](01-fundamentals/02-data-structures/01_data_structures.ipynb) |
+| 1.3 Control Flow | If/else, loops, comprehensions | 🚧 In Progress | — |
+| 1.4 Functions & Classes | Functions, OOP, decorators | 🚧 In Progress | — |
+| 1.5 Best Practices | PEP 8, Git, testing | 📋 Planned | — |
 
 ### Track 2: Data Analysis 🟡
 **Duration:** 14 hours | **Difficulty:** Intermediate
 
 | Module | Topics | Status | Link |
 |--------|--------|--------|------|
-| 2.1 NumPy Essentials | Arrays, vectorization, linear algebra | ✅ Complete | [→](02-data-analysis/01-numpy-essentials/) |
-| 2.2 Pandas Mastery | DataFrames, groupby, time series | ✅ Complete | [→](02-data-analysis/02-pandas-mastery/) |
-| 2.3 Data Cleaning | Missing data, outliers, validation | 🚧 In Progress | [→](02-data-analysis/03-data-cleaning/) |
-| 2.4 Exploratory Analysis | Statistics, correlations, insights | 🚧 In Progress | [→](02-data-analysis/04-exploratory-analysis/) |
+| 2.1 NumPy Essentials | Arrays, vectorization, linear algebra | ✅ Complete | [→](02-data-analysis/01-numpy-essentials/01_numpy_essentials.ipynb) |
+| 2.2 Pandas Mastery | DataFrames, groupby, time series | ✅ Complete | [→](02-data-analysis/02-pandas-mastery/01_pandas_mastery.ipynb) |
+| 2.3 Data Cleaning | Missing data, outliers, validation | 🚧 In Progress | — |
+| 2.4 Exploratory Analysis | Statistics, correlations, insights | 🚧 In Progress | — |
 
 ### Track 3: Visualization 🟠
 **Duration:** 14 hours | **Difficulty:** Intermediate
 
 | Module | Topics | Status | Link |
 |--------|--------|--------|------|
-| 3.1 Matplotlib Basics | Plots, styling, subplots | 🚧 In Progress | [→](03-visualization/01-matplotlib-basics/) |
-| 3.2 Plotly Interactive | Interactive charts, animations | 🚧 In Progress | [→](03-visualization/02-plotly-interactive/) |
-| 3.3 Financial Charts | Candlesticks, indicators | ✅ Complete | [→](03-visualization/03-financial-charts/) |
-| 3.4 Streamlit Dashboards | Building web dashboards | 📋 Planned | [→](03-visualization/04-dashboards-streamlit/) |
+| 3.1 Matplotlib Basics | Plots, styling, subplots | 🚧 In Progress | — |
+| 3.2 Plotly Interactive | Interactive charts, animations | 🚧 In Progress | — |
+| 3.3 Financial Charts | Candlesticks, indicators | ✅ Complete | [→](03-visualization/03-financial-charts/01_financial_charts.ipynb) |
+| 3.4 Streamlit Dashboards | Building web dashboards | 📋 Planned | — |
 
 ### Track 4: Financial Analysis 🔴
 **Duration:** 20 hours | **Difficulty:** Advanced
 
 | Module | Topics | Status | Link |
 |--------|--------|--------|------|
-| 4.1 Market Data APIs | Yahoo Finance, data retrieval | ✅ Complete | [→](04-financial-analysis/01-market-data-apis/) |
-| 4.2 Options Pricing | Black-Scholes, Greeks | ✅ Complete | [→](04-financial-analysis/02-options-pricing/) |
-| 4.3 Portfolio Optimization | MPT, efficient frontier | ✅ Complete | [→](04-financial-analysis/03-portfolio-optimization/) |
-| 4.4 Risk Metrics | VaR, CVaR, Monte Carlo | ✅ Complete | [→](04-financial-analysis/04-risk-metrics/) |
-| 4.5 Financial Ratios | Altman Z, DuPont, analysis | 📋 Planned | [→](04-financial-analysis/05-financial-ratios/) |
+| 4.1 Market Data APIs | Yahoo Finance, data retrieval | ✅ Complete | [→](04-financial-analysis/01-market-data-apis/01_market_data_apis.ipynb) |
+| 4.2 Options Pricing | Black-Scholes, Greeks | ✅ Complete | [→](04-financial-analysis/02-options-pricing/01_options_pricing.ipynb) |
+| 4.3 Portfolio Optimization | MPT, efficient frontier | ✅ Complete | [→](04-financial-analysis/03-portfolio-optimization/01_portfolio_optimization.ipynb) |
+| 4.4 Risk Metrics | VaR, CVaR, Monte Carlo | ✅ Complete | [→](04-financial-analysis/04-risk-metrics/01_risk_metrics.ipynb) |
+| 4.5 Financial Ratios | Altman Z, DuPont, analysis | 📋 Planned | — |
 
 ### Track 5: Machine Learning 🟣
 **Duration:** 23 hours | **Difficulty:** Advanced
 
 | Module | Topics | Status | Link |
 |--------|--------|--------|------|
-| 5.1 ML Fundamentals | Regression, classification | ✅ Complete | [→](05-machine-learning/01-ml-fundamentals/) |
-| 5.2 Time Series | ARIMA, forecasting | ✅ Complete | [→](05-machine-learning/02-time-series-forecasting/) |
-| 5.3 Sentiment Analysis | NLP, news analysis | 📋 Planned | [→](05-machine-learning/03-sentiment-analysis/) |
-| 5.4 Algorithmic Trading | Backtesting, strategies | ✅ Complete | [→](05-machine-learning/04-algorithmic-trading/) |
+| 5.1 ML Fundamentals | Regression, classification | ✅ Complete | [→](05-machine-learning/01-ml-fundamentals/01_ml_fundamentals.ipynb) |
+| 5.2 Time Series | ARIMA, forecasting | ✅ Complete | [→](05-machine-learning/02-time-series-forecasting/01_time_series.ipynb) |
+| 5.3 Sentiment Analysis | NLP, news analysis | 📋 Planned | — |
+| 5.4 Algorithmic Trading | Backtesting, strategies | ✅ Complete | [→](05-machine-learning/04-algorithmic-trading/01_algorithmic_trading.ipynb) |
 
 ### Track 6: Advanced Topics ⚫
 **Duration:** 16 hours | **Difficulty:** Expert
 
 | Module | Topics | Status | Link |
 |--------|--------|--------|------|
-| 6.1 Async Programming | asyncio, concurrency | 📋 Planned | [→](06-advanced-topics/01-async-programming/) |
-| 6.2 Database Integration | SQL, PostgreSQL, MongoDB | 📋 Planned | [→](06-advanced-topics/02-database-integration/) |
-| 6.3 Cloud Deployment | AWS, GCP, Docker | 📋 Planned | [→](06-advanced-topics/03-cloud-deployment/) |
-| 6.4 Production Workflows | CI/CD, monitoring | 📋 Planned | [→](06-advanced-topics/04-production-workflows/) |
+| 6.1 Async Programming | asyncio, concurrency | 📋 Planned | — |
+| 6.2 Database Integration | SQL, PostgreSQL, MongoDB | 📋 Planned | — |
+| 6.3 Cloud Deployment | AWS, GCP, Docker | 📋 Planned | — |
+| 6.4 Production Workflows | CI/CD, monitoring | 📋 Planned | — |
 
 ## 📈 Progress Tracking
 
-```
-Overall Completion: 11/22 modules (50%)
-
-✅ Complete:     11 modules
-🚧 In Progress:   6 modules
-📋 Planned:       5 modules
-```
+Twelve module notebooks are available across tracks 1–5. Track 6 does not yet have published notebooks.
 
 ## 🎓 Recommended Learning Paths
 

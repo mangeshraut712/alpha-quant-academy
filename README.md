@@ -102,59 +102,59 @@ docker run -p 8888:8888 pythonfinanceacademy/pfa:latest
 
 ## 📚 Curriculum
 
-Our curriculum is organized into **6 learning tracks** with progressive difficulty levels.
+Open a linked notebook to start learning. Unlinked modules are not yet published; see the [curriculum roadmap](curriculum/README.md) for their status.
 
 ### 🟢 Track 1: Python Fundamentals
 *Perfect for beginners with no prior programming experience*
 
 | Module | Topics | Duration |
 |--------|--------|----------|
-| [1.1 Python Basics](curriculum/01-fundamentals/01-python-basics/) | Variables, data types, operators, I/O | 2 hours |
-| [1.2 Data Structures](curriculum/01-fundamentals/02-data-structures/) | Lists, dictionaries, tuples, sets | 3 hours |
-| [1.3 Control Flow](curriculum/01-fundamentals/03-control-flow/) | Conditionals, loops, comprehensions | 2 hours |
-| [1.4 Functions & Classes](curriculum/01-fundamentals/04-functions-classes/) | Functions, OOP, decorators | 4 hours |
-| [1.5 Best Practices](curriculum/01-fundamentals/05-best-practices/) | PEP 8, Git, testing, documentation | 3 hours |
+| [1.1 Python Basics](curriculum/01-fundamentals/01-python-basics/01_python_basics.ipynb) | Variables, data types, operators, I/O | 2 hours |
+| [1.2 Data Structures](curriculum/01-fundamentals/02-data-structures/01_data_structures.ipynb) | Lists, dictionaries, tuples, sets | 3 hours |
+| 1.3 Control Flow *(not yet published)* | Conditionals, loops, comprehensions | 2 hours |
+| 1.4 Functions & Classes *(not yet published)* | Functions, OOP, decorators | 4 hours |
+| 1.5 Best Practices *(not yet published)* | PEP 8, Git, testing, documentation | 3 hours |
 
 ### 🟡 Track 2: Data Analysis & Manipulation
 *Master the essential data science toolkit*
 
 | Module | Topics | Duration |
 |--------|--------|----------|
-| [2.1 NumPy Essentials](curriculum/02-data-analysis/01-numpy-essentials/) | Arrays, vectorization, linear algebra | 3 hours |
-| [2.2 Pandas Mastery](curriculum/02-data-analysis/02-pandas-mastery/) | DataFrames, groupby, merging, pivoting | 5 hours |
-| [2.3 Data Cleaning](curriculum/02-data-analysis/03-data-cleaning/) | Missing data, outliers, validation | 3 hours |
-| [2.4 Exploratory Analysis](curriculum/02-data-analysis/04-exploratory-analysis/) | Statistics, correlations, insights | 3 hours |
+| [2.1 NumPy Essentials](curriculum/02-data-analysis/01-numpy-essentials/01_numpy_essentials.ipynb) | Arrays, vectorization, linear algebra | 3 hours |
+| [2.2 Pandas Mastery](curriculum/02-data-analysis/02-pandas-mastery/01_pandas_mastery.ipynb) | DataFrames, groupby, merging, pivoting | 5 hours |
+| 2.3 Data Cleaning *(not yet published)* | Missing data, outliers, validation | 3 hours |
+| 2.4 Exploratory Analysis *(not yet published)* | Statistics, correlations, insights | 3 hours |
 
 ### 🟠 Track 3: Data Visualization
 *Create stunning, informative visualizations*
 
 | Module | Topics | Duration |
 |--------|--------|----------|
-| [3.1 Matplotlib Fundamentals](curriculum/03-visualization/01-matplotlib-basics/) | Plots, styling, subplots | 3 hours |
-| [3.2 Plotly Interactive](curriculum/03-visualization/02-plotly-interactive/) | Interactive charts, animations | 3 hours |
-| [3.3 Financial Charts](curriculum/03-visualization/03-financial-charts/) | Candlesticks, technical indicators | 4 hours |
-| [3.4 Dashboards with Streamlit](curriculum/03-visualization/04-dashboards-streamlit/) | Building web dashboards | 4 hours |
+| 3.1 Matplotlib Fundamentals *(not yet published)* | Plots, styling, subplots | 3 hours |
+| 3.2 Plotly Interactive *(not yet published)* | Interactive charts, animations | 3 hours |
+| [3.3 Financial Charts](curriculum/03-visualization/03-financial-charts/01_financial_charts.ipynb) | Candlesticks, technical indicators | 4 hours |
+| 3.4 Dashboards with Streamlit *(not yet published)* | Building web dashboards | 4 hours |
 
 ### 🔴 Track 4: Financial Analysis
 *Core quantitative finance skills*
 
 | Module | Topics | Duration |
 |--------|--------|----------|
-| [4.1 Market Data APIs](curriculum/04-financial-analysis/01-market-data-apis/) | Yahoo Finance, Alpha Vantage, Bloomberg | 3 hours |
-| [4.2 Options Pricing](curriculum/04-financial-analysis/02-options-pricing/) | Black-Scholes, Greeks, straddles | 5 hours |
-| [4.3 Portfolio Optimization](curriculum/04-financial-analysis/03-portfolio-optimization/) | MPT, Sharpe ratio, efficient frontier | 5 hours |
-| [4.4 Risk Metrics](curriculum/04-financial-analysis/04-risk-metrics/) | VaR, CVaR, stress testing | 4 hours |
-| [4.5 Financial Ratios](curriculum/04-financial-analysis/05-financial-ratios/) | Altman Z, DuPont, liquidity ratios | 3 hours |
+| [4.1 Market Data APIs](curriculum/04-financial-analysis/01-market-data-apis/01_market_data_apis.ipynb) | Yahoo Finance, Alpha Vantage, Bloomberg | 3 hours |
+| [4.2 Options Pricing](curriculum/04-financial-analysis/02-options-pricing/01_options_pricing.ipynb) | Black-Scholes, Greeks, straddles | 5 hours |
+| [4.3 Portfolio Optimization](curriculum/04-financial-analysis/03-portfolio-optimization/01_portfolio_optimization.ipynb) | MPT, Sharpe ratio, efficient frontier | 5 hours |
+| [4.4 Risk Metrics](curriculum/04-financial-analysis/04-risk-metrics/01_risk_metrics.ipynb) | VaR, CVaR, stress testing | 4 hours |
+| 4.5 Financial Ratios *(not yet published)* | Altman Z, DuPont, liquidity ratios | 3 hours |
 
 ### 🟣 Track 5: Machine Learning for Finance
 *Apply AI to financial problems*
 
 | Module | Topics | Duration |
 |--------|--------|----------|
-| [5.1 ML Fundamentals](curriculum/05-machine-learning/01-ml-fundamentals/) | Scikit-learn, regression, classification | 5 hours |
-| [5.2 Time Series Forecasting](curriculum/05-machine-learning/02-time-series-forecasting/) | ARIMA, Prophet, LSTM | 6 hours |
-| [5.3 Sentiment Analysis](curriculum/05-machine-learning/03-sentiment-analysis/) | NLP, news analysis, social media | 4 hours |
-| [5.4 Algorithmic Trading](curriculum/05-machine-learning/04-algorithmic-trading/) | Strategy development, backtesting | 8 hours |
+| [5.1 ML Fundamentals](curriculum/05-machine-learning/01-ml-fundamentals/01_ml_fundamentals.ipynb) | Scikit-learn, regression, classification | 5 hours |
+| [5.2 Time Series Forecasting](curriculum/05-machine-learning/02-time-series-forecasting/01_time_series.ipynb) | ARIMA, Prophet, LSTM | 6 hours |
+| 5.3 Sentiment Analysis *(not yet published)* | NLP, news analysis, social media | 4 hours |
+| [5.4 Algorithmic Trading](curriculum/05-machine-learning/04-algorithmic-trading/01_algorithmic_trading.ipynb) | Strategy development, backtesting | 8 hours |
 
 ### 🛡️ Track 7: Career & Quant Strategy
 *Advanced path from system design to interview readiness*
@@ -163,7 +163,7 @@ Our curriculum is organized into **6 learning tracks** with progressive difficul
 |--------|--------|----------|
 | [7.1 Alpha Arena Lab](projects/advanced/ai_stock_analyst/demo.ipynb) | Multi-agent optimization & simulation | 12 hours |
 | [7.2 Advanced Components](projects/advanced/ai_stock_analyst/advanced_features.py) | Risk engineering & smart SL/TP | 4 hours |
-| [7.3 Quant Interview Prep](curriculum/interview_prep.md) | Math, coding & market theory | 10 hours |
+| 7.3 Quant Interview Prep *(not yet published)* | Math, coding & market theory | 10 hours |
 
 ---
 

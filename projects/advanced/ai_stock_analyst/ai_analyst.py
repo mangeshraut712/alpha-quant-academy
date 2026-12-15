@@ -514,66 +514,24 @@ class AIStockAnalyst:
     
     def _format_large_number(self, num):
         """Format large numbers (billions, millions)."""
-        if not num or pd.isna(num):
+        if num is None or pd.isna(num):
             return "N/A"
-        if num >= 1e12:
-            return f"${num/1e12:.2f}T"
-        elif num >= 1e9:
-            return f"${num/1e9:.2f}B"
-        elif num >= 1e6:
-            return f"${num/1e6:.2f}M"
+        sign = "-" if num < 0 else ""
+        magnitude = abs(num)
+        if magnitude >= 1e12:
+            return f"{sign}${magnitude/1e12:.2f}T"
+        elif magnitude >= 1e9:
+            return f"{sign}${magnitude/1e9:.2f}B"
+        elif magnitude >= 1e6:
+            return f"{sign}${magnitude/1e6:.2f}M"
         else:
-            return f"${num:,.0f}"
+            return f"{sign}${magnitude:,.0f}"
     
     def _format_percent(self, value):
         """Format percentage values."""
-        if not value or pd.isna(value):
+        if value is None or pd.isna(value):
             return "N/A"
         return f"{value*100:.2f}%"
-
-
-# ============================================================
-# CLI Interface
-# ============================================================
-
-def main():
-    """Main CLI interface."""
-    import argparse
-    
-    parser = argparse.ArgumentParser(description='AI-Powered Stock Analysis Toolkit')
-    parser.add_argument('--feature', type=int, choices=range(1, 8), required=True,
-                       help='Feature number (1-7)')
-    parser.add_argument('--stock', type=str, required=True,
-                       help='Stock ticker symbol')
-    parser.add_argument('--period', type=str, default='6mo',
-                       help='Time period for analysis')
-    parser.add_argument('--strategy', type=str, default='swing',
-                       choices=['intraday', 'swing', 'position'],
-                       help='Trading strategy type')
-    parser.add_argument('--risk', type=str, default='moderate',
-                       choices=['conservative', 'moderate', 'aggressive'],
-                       help='Risk level')
-    
-    args = parser.parse_args()
-    
-    analyst = AIStockAnalyst(args.stock)
-    
-    features = {
-        1: ('Personal Market Analyst', lambda: analyst.fundamental_analysis()),
-        2: ('Technical Chart Breakdown', lambda: analyst.technical_analysis(args.period)),
-        3: ('Trading Strategy Simulator', lambda: analyst.simulate_strategy(args.strategy, args.risk)),
-    }
-    
-    if args.feature in features:
-        name, func = features[args.feature]
-        print(f"\n🤖 Running: {name}\n")
-        func()
-    else:
-        print(f"Feature {args.feature} is under construction. Check back soon!")
-
-
-if __name__ == "__main__":
-    main()
 
 
 # ============================================================

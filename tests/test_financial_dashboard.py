@@ -1,0 +1,144 @@
+"""Sharpe ratio must stay finite when a price series has no volatility."""
+
+import importlib.util
+import math
+import sys
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+pd = pytest.importorskip("pandas")
+np = pytest.importorskip("numpy")
+
+MODULE_PATH = (
+    Path(__file__).resolve().parents[1] / "projects/intermediate/financial_dashboard/app.py"
+)
+
+
+class _Widget:
+    """Stand-in for Streamlit/Plotly objects touched while importing the app."""
+
+    def __call__(self, *args, **kwargs):
+        return self
+
+    def __getattr__(self, name):
+        return self
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+def _load():
+    """Import the dashboard module without starting Streamlit or Plotly."""
+    plotly = ModuleType("plotly")
+    plotly.__path__ = []
+    plotly.__package__ = "plotly"
+    express = ModuleType("plotly.express")
+    graph_objects = ModuleType("plotly.graph_objects")
+    for name, module in (
+        ("Figure", graph_objects),
+        ("Candlestick", graph_objects),
+        ("Scatter", graph_objects),
+        ("Bar", graph_objects),
+    ):
+        setattr(graph_objects, name, _Widget())
+    express.pie = _Widget()
+    express.histogram = _Widget()
+    express.colors = _Widget()
+
+    streamlit = ModuleType("streamlit")
+
+    def cache_data(func=None, **kwargs):
+        if func is not None:
+            return func
+        return lambda wrapped: wrapped
+
+    def columns(spec):
+        count = spec if isinstance(spec, int) else len(spec)
+        return tuple(_Widget() for _ in range(count))
+
+    class _Sidebar:
+        def selectbox(self, *args, **kwargs):
+            return "AAPL"
+
+        def radio(self, *args, **kwargs):
+            return "1Y"
+
+        def checkbox(self, *args, **kwargs):
+            return False
+
+        def number_input(self, *args, **kwargs):
+            return 100_000
+
+        def __getattr__(self, name):
+            return _Widget()
+
+    streamlit.cache_data = cache_data
+    streamlit.columns = columns
+    streamlit.sidebar = _Sidebar()
+    streamlit.set_page_config = _Widget()
+    streamlit.markdown = _Widget()
+    streamlit.metric = _Widget()
+    streamlit.plotly_chart = _Widget()
+    streamlit.dataframe = _Widget()
+
+    saved = {}
+    installed = {
+        "plotly": plotly,
+        "plotly.express": express,
+        "plotly.graph_objects": graph_objects,
+        "streamlit": streamlit,
+    }
+    for name, module in installed.items():
+        saved[name] = sys.modules.get(name)
+        sys.modules[name] = module
+    try:
+        spec = importlib.util.spec_from_file_location("financial_dashboard_app", MODULE_PATH)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+    finally:
+        for name, previous in saved.items():
+            if previous is None:
+                sys.modules.pop(name, None)
+            else:
+                sys.modules[name] = previous
+
+
+def _metrics(closes):
+    return _load().calculate_metrics(pd.DataFrame({"Close": closes}))
+
+
+@pytest.mark.parametrize(
+    "closes",
+    [
+        [100.0, 150.0, 225.0],  # constant +50% return -> +Infinity
+        [100.0, 50.0, 25.0],  # constant -50% return -> -Infinity
+        [100.0, 100.0, 100.0],  # flat prices -> NaN (0/0)
+        [80.0, 80.0],  # one observation, sample volatility is NaN
+    ],
+)
+def test_sharpe_is_finite_when_volatility_is_zero(closes):
+    metrics = _metrics(closes)
+    assert math.isfinite(metrics["sharpe"])
+    assert metrics["sharpe"] == 0.0
+    # The dashboard prints this value with a two-decimal format.
+    assert f"{metrics['sharpe']:.2f}" == "0.00"
+
+
+def test_sharpe_is_return_over_volatility_when_prices_vary():
+    closes = [100.0, 110.0, 90.0, 120.0]
+    metrics = _metrics(closes)
+    returns = pd.Series(closes).pct_change().dropna()
+    volatility = returns.std() * np.sqrt(252)
+    expected = (returns.mean() * 252) / volatility
+
+    assert volatility > 0
+    assert metrics["volatility"] == pytest.approx(volatility)
+    assert metrics["annual_return"] == pytest.approx(returns.mean() * 252)
+    assert metrics["sharpe"] == pytest.approx(expected)
+    assert math.isfinite(metrics["sharpe"])

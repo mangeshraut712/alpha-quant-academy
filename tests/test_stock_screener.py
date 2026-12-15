@@ -22,6 +22,13 @@ def _screener():
     return screener
 
 
+def _screener_with_real_scorers():
+    spec = importlib.util.spec_from_file_location("advanced_features", MODULE_PATH)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.StockScreener()
+
+
 def test_overall_score_applies_the_configured_weights(capsys):
     screener = _screener()
 
@@ -64,3 +71,21 @@ def test_every_category_has_a_weight_and_a_scorer():
     for display_name, weight_key, scorer_name in screener.categories:
         assert weight_key in screener.scoring_weights, f"{display_name}: no weight for {weight_key!r}"
         assert callable(getattr(screener, scorer_name, None)), f"{display_name}: no scorer {scorer_name!r}"
+
+
+def test_financial_health_treats_reported_zeros_as_values():
+    screener = _screener_with_real_scorers()
+
+    assert screener._score_financial_health({}) == 50
+    # A debt-free company must not score below one with a little debt
+    assert screener._score_financial_health({"debtToEquity": 0}) == 65
+    assert screener._score_financial_health({"debtToEquity": 1}) == 65
+    # A current ratio of 0 is worse than 0.1, not the same as "missing"
+    assert screener._score_financial_health({"currentRatio": 0}) == 30
+    assert screener._score_financial_health({"currentRatio": 0.1}) == 30
+
+
+def test_financial_health_penalises_negative_equity():
+    screener = _screener_with_real_scorers()
+
+    assert screener._score_financial_health({"debtToEquity": -80}) == 35

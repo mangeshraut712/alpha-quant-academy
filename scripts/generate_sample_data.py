@@ -15,6 +15,15 @@ np.random.seed(42)
 # 1. Stock Prices Dataset
 # ============================================================
 
+def _bid_ask(intrinsic):
+    """Bid/ask around an intrinsic value, with the bid never above the ask."""
+    bid = max(0.05, intrinsic + np.random.uniform(-2, 2))
+    ask = max(0.10, intrinsic + np.random.uniform(-1, 3))
+    if bid > ask:
+        bid, ask = ask, bid
+    return bid, ask
+
+
 def generate_stock_prices(ticker, start_date='2020-01-01', periods=1260):
     """Generate realistic stock price data."""
     dates = pd.date_range(start=start_date, periods=periods, freq='B')
@@ -22,14 +31,19 @@ def generate_stock_prices(ticker, start_date='2020-01-01', periods=1260):
     # Random walk with drift
     returns = np.random.normal(0.0005, 0.015, periods)
     prices = 100 * np.exp(np.cumsum(returns))
+    open_prices = prices * (1 + np.random.normal(0, 0.005, periods))
+    close = prices
+    # Anchor the bar on the open and the close so neither sits outside high/low.
+    high = np.maximum(open_prices, close) * (1 + np.abs(np.random.normal(0, 0.01, periods)))
+    low = np.minimum(open_prices, close) * (1 - np.abs(np.random.normal(0, 0.01, periods)))
     
     # Generate OHLCV
     df = pd.DataFrame({
         'Date': dates,
-        'Open': prices * (1 + np.random.normal(0, 0.005, periods)),
-        'High': prices * (1 + np.abs(np.random.normal(0, 0.01, periods))),
-        'Low': prices * (1 - np.abs(np.random.normal(0, 0.01, periods))),
-        'Close': prices,
+        'Open': open_prices,
+        'High': high,
+        'Low': low,
+        'Close': close,
         'Volume': np.random.randint(1000000, 10000000, periods)
     })
     
@@ -82,12 +96,14 @@ strike_prices = np.arange(80, 121, 5)
 options_data = []
 
 for strike in strike_prices:
+    call_bid, call_ask = _bid_ask(100 - strike)
+    put_bid, put_ask = _bid_ask(strike - 100)
     # Call options
     options_data.append({
         'Type': 'Call',
         'Strike': strike,
-        'Bid': max(0.05, 100 - strike + np.random.uniform(-2, 2)),
-        'Ask': max(0.10, 100 - strike + np.random.uniform(-1, 3)),
+        'Bid': call_bid,
+        'Ask': call_ask,
         'IV': 0.25 + np.random.uniform(-0.05, 0.05),
         'Delta': max(0, min(1, 0.5 + (100-strike)/50)),
         'Volume': np.random.randint(0, 5000)
@@ -97,8 +113,8 @@ for strike in strike_prices:
     options_data.append({
         'Type': 'Put',
         'Strike': strike,
-        'Bid': max(0.05, strike - 100 + np.random.uniform(-2, 2)),
-        'Ask': max(0.10, strike - 100 + np.random.uniform(-1, 3)),
+        'Bid': put_bid,
+        'Ask': put_ask,
         'IV': 0.25 + np.random.uniform(-0.05, 0.05),
         'Delta': min(0, max(-1, -0.5 + (100-strike)/50)),
         'Volume': np.random.randint(0, 5000)

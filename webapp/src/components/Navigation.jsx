@@ -1,4 +1,4 @@
-import { useState, useEffect, memo } from 'react';
+import { useState, useEffect, useId, memo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Github, RotateCcw } from 'lucide-react';
 import { cn, publicUrl } from '../lib/utils';
@@ -13,6 +13,7 @@ const spring = {
 const Navigation = memo(function Navigation({ activeSection, setActiveSection, onReset }) {
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+    const mobileMenuId = useId();
 
     useEffect(() => {
         const handleScroll = () => setIsScrolled(window.scrollY > 20);
@@ -127,6 +128,10 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                         </motion.a>
 
                         <motion.button
+                            type="button"
+                            aria-label="Mobile navigation"
+                            aria-expanded={mobileMenuOpen}
+                            aria-controls={mobileMenuOpen ? mobileMenuId : undefined}
                             className="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800"
                             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                             whileHover={{ scale: 1.1 }}
@@ -174,6 +179,7 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                         />
 
                         <motion.div
+                            id={mobileMenuId}
                             className="fixed top-16 left-0 right-0 z-40 md:hidden glass border-b border-slate-200 dark:border-slate-700 p-4"
                             initial={{ opacity: 0, y: -20 }}
                             animate={{ opacity: 1, y: 0 }}

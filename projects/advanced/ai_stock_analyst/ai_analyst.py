@@ -590,7 +590,7 @@ def run_daily_brain():
     brain.generate_daily_routine()
 
 
-# Update main() to include new features
+# CLI Interface (features 1-7)
 def main():
     """Main CLI interface."""
     import argparse

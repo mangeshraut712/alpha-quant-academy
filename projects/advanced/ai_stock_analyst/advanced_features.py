@@ -346,10 +346,11 @@ class StockScreener:
         """Score price momentum (0-100)."""
         score = 50
         
-        recommend = info.get('recommendationKey', '').lower()
+        # yfinance may report the key as None; analyst keys include strong_sell
+        recommend = (info.get('recommendationKey') or '').lower()
         if recommend in ['strong_buy', 'buy']:
             score += 25
-        elif recommend == 'sell':
+        elif recommend in ['sell', 'strong_sell', 'underperform']:
             score -= 25
         
         # Simple momentum check would require price history

@@ -2,7 +2,7 @@
   <img src="assets/images/logo.svg" alt="Alpha Quant Academy" width="120">
 </p>
 
-<h1 align="center">📊 Alpha Quant Academy</h1>
+<h1 align="center">Alpha Quant Academy</h1>
 
 <p align="center">
   <strong>Institutional-Grade Quantitative Training & Multi-Model AI Stock Analysis Platform</strong>
@@ -10,11 +10,10 @@
 
 <p align="center">
   <a href="https://mangeshraut712.github.io/alpha-quant-academy/"><strong>Live site</strong></a> •
-  <a href="#-intelligent-ai-analyst">AI Analyst</a> •
+  <a href="#-intelligent-ai-analyst-v20">AI Analyst</a> •
   <a href="#-curriculum">Curriculum</a> •
-  <a href="#-market-sim">Simulation</a> •
-  <a href="#-projects">Projects</a> •
-  <a href="#-webapp">Interactive UI</a>
+  <a href="projects/">Projects</a> •
+  <a href="#-web-application">Interactive UI</a>
 </p>
 
 <p align="center">
@@ -31,6 +30,10 @@
 </p>
 
 ---
+
+Begin with one price series. Change the observation window and check how it affects the result before comparing strategies.
+
+[Course modules](curriculum) · [Practice problems](exercises) · [Web application](webapp)
 
 ## Screenshots
 

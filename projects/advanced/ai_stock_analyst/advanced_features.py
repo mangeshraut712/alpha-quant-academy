@@ -264,7 +264,8 @@ class StockScreener:
             score -= 20
         
         pb = info.get('priceToBook', 0)
-        if pb and pb < 2:
+        # A negative P/B means negative book equity, not a cheap stock
+        if pb and 0 < pb < 2:
             score += 15
         elif pb and pb > 5:
             score -= 10

@@ -89,3 +89,14 @@ def test_financial_health_penalises_negative_equity():
     screener = _screener_with_real_scorers()
 
     assert screener._score_financial_health({"debtToEquity": -80}) == 35
+
+
+def test_negative_price_to_book_is_not_rewarded_as_cheap():
+    screener = _screener_with_real_scorers()
+
+    assert screener._score_valuation({}) == 50
+    assert screener._score_valuation({"priceToBook": 1.5}) == 65
+    # Negative book equity must not earn the "cheap P/B" bonus
+    assert screener._score_valuation({"priceToBook": -3}) == 50
+    assert screener._score_valuation({"priceToBook": 6}) == 40
+

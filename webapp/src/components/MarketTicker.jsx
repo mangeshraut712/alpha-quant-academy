@@ -51,19 +51,19 @@ const MarketTicker = memo(function MarketTicker() {
         <section className="py-10 bg-slate-900 dark:bg-slate-950 text-white">
             <div className="max-w-6xl mx-auto px-6">
                 {/* Header */}
-                <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div className="flex flex-wrap items-center gap-3">
                         <Activity className="w-5 h-5 text-emerald-400" />
                         <div>
-                            <span className="font-bold text-base">Global Top 10</span>
-                            <span className="text-xs text-slate-500 ml-2">by Market Cap • Dec 2024</span>
+                            <span className="font-bold text-base">Sample stocks</span>
+                            <span className="text-xs text-slate-500 ml-2">December 2024</span>
                         </div>
                         <span className={cn(
                             "flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-bold ml-2",
                             isLive ? "bg-emerald-500/20 text-emerald-400" : "bg-slate-700 text-slate-400"
                         )}>
                             {isLive ? <Wifi className="w-3 h-3" /> : <WifiOff className="w-3 h-3" />}
-                            {isLive ? 'LIVE' : 'PAUSED'}
+                            {isLive ? 'SIMULATED' : 'PAUSED'}
                         </span>
                     </div>
                     <button
@@ -76,13 +76,13 @@ const MarketTicker = memo(function MarketTicker() {
                 </div>
 
                 {/* Ticker Grid - 2 rows of 5 */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+                <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-3">
                     {marketData.map((stock, i) => (
                         <div
                             key={i}
                             className="p-4 bg-slate-800/60 rounded-xl border border-slate-700/50 hover:border-slate-600/50 hover:bg-slate-800 transition-all group"
                         >
-                            <div className="flex items-center justify-between mb-2">
+                            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                                 <div className="flex items-center gap-2">
                                     <span className="text-xs text-slate-500 bg-slate-700/50 px-1.5 py-0.5 rounded font-mono">#{i + 1}</span>
                                     <span className="font-bold text-sm">{stock.symbol}</span>

@@ -94,7 +94,7 @@ const GamificationPanel = memo(function GamificationPanel() {
             </div>
 
             {/* Tabs */}
-            <div className="flex gap-2 mb-6">
+            <div className="flex flex-wrap gap-2 mb-6">
                 {['progress', 'achievements', 'leaderboard'].map(tab => (
                     <button
                         key={tab}

@@ -77,11 +77,11 @@ const AIAnalystSection = ({ isSimulating, simProgress, onStartSim }) => {
                     initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true }}
-                    className="mx-4 md:mx-0 rounded-[32px] bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 text-white p-8 md:p-12 relative overflow-hidden border border-white/5"
+                    className="mx-4 md:mx-0 rounded-[32px] bg-gradient-to-br from-slate-900 via-slate-950 to-indigo-950 text-white p-4 sm:p-8 md:p-12 relative overflow-hidden border border-white/5"
                 >
                     <div className="absolute top-0 right-0 w-[60%] h-full bg-gradient-to-l from-violet-500/10 to-transparent pointer-events-none" />
 
-                    <div className="relative z-10 grid lg:grid-cols-2 gap-12 items-center">
+                    <div className="relative z-10 grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
                         <div>
                             <div className="flex flex-wrap gap-2 mb-8">
                                 {['overview', 'models', 'risk', 'backtest'].map((tab) => (
@@ -103,7 +103,7 @@ const AIAnalystSection = ({ isSimulating, simProgress, onStartSim }) => {
                             <div className="min-h-[320px]">
                                 {activeTab === 'overview' && (
                                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                                        <h3 className="text-3xl font-bold mb-6">Autonomous Control Center</h3>
+                                        <h3 className="text-3xl font-bold mb-6">Trading simulation</h3>
                                         <p className="text-slate-400 mb-8 leading-relaxed text-sm">
                                             A multi-layered system designed to protect capital while aggressively pursuing alpha.
                                             Manage 7 core AI features from a single unified control plane.

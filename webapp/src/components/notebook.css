@@ -1,0 +1,130 @@
+.quant {
+  background: #f7f6ed;
+  color: #0f312a;
+  padding: clamp(126px, 13vw, 192px) 6vw clamp(60px, 8vw, 120px);
+}
+.dark .quant {
+  background: #0c1918;
+  color: #f7f6ed;
+}
+.quant .spread {
+  margin: auto;
+  max-width: 1230px;
+  display: grid;
+  grid-template-columns: 1fr 1.04fr;
+  align-items: center;
+  gap: 6%;
+}
+.quant small,
+.quant .index,
+.quant figcaption {
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+}
+.quant small {
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.quant h1 {
+  font:
+    normal clamp(56px, 6.4vw, 97px)/0.99 Georgia,
+    serif;
+  letter-spacing: -0.065em;
+  margin: 28px 0;
+}
+.quant h1 i {
+  color: #237354;
+}
+.dark .quant h1 i {
+  color: #c2ec79;
+}
+.quant p {
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 42ch;
+}
+.quant figure {
+  background: #0c3027;
+  color: #e8f3e2;
+  padding: clamp(19px, 3vw, 42px);
+  border-radius: 6px;
+}
+.quant .tickers,
+.quant .launch,
+.quant figcaption,
+.quant output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.quant .launch {
+  margin: 32px 0 24px;
+  justify-content: start;
+  gap: 22px;
+  font-weight: 600;
+}
+.quant .launch a:first-child {
+  padding: 15px 21px;
+  background: #c2ec79;
+  color: #123729;
+  border-radius: 4px;
+}
+.quant a:hover,
+.quant .index a,
+.quant figcaption a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.quant output {
+  font:
+    14px ui-monospace,
+    monospace;
+  color: #c2ec79;
+  margin: 32px 0 22px;
+}
+.quant output strong {
+  color: white;
+  font:
+    500 38px ui-monospace,
+    monospace;
+  letter-spacing: -0.06em;
+}
+.quant svg {
+  width: 100%;
+  overflow: visible;
+}
+.quant input {
+  accent-color: #c2ec79;
+  width: 100%;
+  cursor: ew-resize;
+  height: 40px;
+}
+.quant button {
+  font:
+    14px ui-monospace,
+    monospace;
+  padding: 10px;
+  color: #ccdbd6;
+}
+.quant button[aria-pressed="true"] {
+  background: #345b4a;
+  color: white;
+}
+@media (max-width: 850px) {
+  .quant .spread {
+    grid-template-columns: 100%;
+    gap: 36px;
+  }
+  .quant h1 {
+    font-size: clamp(44px, 12vw, 78px);
+  }
+  .quant .launch {
+    font-size: 15px;
+  }
+  .quant output {
+    margin: 16px 0;
+  }
+}

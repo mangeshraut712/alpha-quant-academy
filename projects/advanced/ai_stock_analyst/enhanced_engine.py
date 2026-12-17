@@ -640,7 +640,8 @@ class PerformanceAnalytics:
         
         total_trades = len(self.trades)
         winning_trades = sum(1 for t in self.trades if t['pnl'] > 0)
-        losing_trades = total_trades - winning_trades
+        # A breakeven trade is not a loss
+        losing_trades = sum(1 for t in self.trades if t['pnl'] < 0)
         
         total_pnl = sum(t['pnl'] for t in self.trades)
         win_rate = winning_trades / total_trades if total_trades > 0 else 0

@@ -100,3 +100,26 @@ def test_negative_price_to_book_is_not_rewarded_as_cheap():
     assert screener._score_valuation({"priceToBook": -3}) == 50
     assert screener._score_valuation({"priceToBook": 6}) == 40
 
+
+@pytest.mark.parametrize(
+    ("key", "expected"),
+    [
+        ("strong_buy", 75),
+        ("buy", 75),
+        ("BUY", 75),
+        ("hold", 50),
+        ("none", 50),
+        (None, 50),
+        ("sell", 25),
+        ("strong_sell", 25),
+        ("underperform", 25),
+    ],
+)
+def test_momentum_uses_every_analyst_recommendation_key(key, expected):
+    screener = _screener_with_real_scorers()
+
+    assert screener._score_momentum({"recommendationKey": key}) == expected
+
+
+def test_momentum_without_a_recommendation_is_neutral():
+    assert _screener_with_real_scorers()._score_momentum({}) == 50

@@ -7,13 +7,13 @@
 @layer base {
   :root {
     /* Shadcn-style CSS Variables */
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 54 38% 95%;
+    --foreground: 168 53% 13%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
+    --primary: 161 51% 25%;
     --primary-foreground: 210 40% 98%;
     --secondary: 210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
@@ -36,7 +36,7 @@
     --card-foreground: 210 40% 98%;
     --popover: 222.2 84% 4.9%;
     --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
+    --primary: 78 70% 70%;
     --primary-foreground: 222.2 47.4% 11.2%;
     --secondary: 217.2 32.6% 17.5%;
     --secondary-foreground: 210 40% 98%;
@@ -189,12 +189,12 @@
   /* Apple-style Text Gradient */
   .text-gradient {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background-image: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
   }
 
   .text-gradient-blue {
     @apply bg-clip-text text-transparent;
-    background-image: linear-gradient(135deg, #3b82f6 0%, #6366f1 50%, #8b5cf6 100%);
+    background-image: linear-gradient(hsl(var(--primary)), hsl(var(--primary)));
   }
 
   /* Smooth Scroll Snap */
@@ -397,3 +397,15 @@
 ::-webkit-scrollbar-thumb:hover {
   @apply bg-slate-400 dark:bg-slate-600;
 }
+/* Notebook section hierarchy */
+#root :is(h2, h3) {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+#root section:not(.quant) { border-top: 1px solid hsl(var(--border)); }
+#root .rounded-3xl, #root .rounded-2xl { border-radius: .5rem; }
+#root :is(.shadow-xl, .shadow-lg) { box-shadow: 0 3px 12px rgb(15 49 42 / 8%); }
+html:not(.dark) #root .bg-slate-50 { background-color: #f7f6ed; }
+html:not(.dark) #root :is(.text-blue-600, .text-indigo-600) { color: #22614d; }

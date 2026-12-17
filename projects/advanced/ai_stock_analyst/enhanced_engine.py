@@ -157,8 +157,11 @@ class FundamentalModel(ModelEngine):
         score = 0
         reasoning_parts = []
         
-        # P/E Analysis
-        if pe_ratio < 15:
+        # P/E Analysis. A negative P/E means losses, not a bargain.
+        if pe_ratio <= 0:
+            score -= 1
+            reasoning_parts.append(f"Negative earnings (P/E {pe_ratio:.1f})")
+        elif pe_ratio < 15:
             score += 2
             reasoning_parts.append(f"Undervalued P/E ({pe_ratio:.1f})")
         elif pe_ratio > 30:
@@ -178,8 +181,11 @@ class FundamentalModel(ModelEngine):
             score -= 2
             reasoning_parts.append(f"Negative ROE ({roe:.1%})")
         
-        # Debt
-        if debt_equity < 0.5:
+        # Debt. Negative D/E means negative shareholder equity, not low leverage.
+        if debt_equity < 0:
+            score -= 1
+            reasoning_parts.append("Negative equity")
+        elif debt_equity < 0.5:
             score += 1
             reasoning_parts.append("Low debt")
         elif debt_equity > 2:

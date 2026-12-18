@@ -102,3 +102,7 @@ All contributors are recognized in our:
 - Email: opensource@example.com
 
 Thank you for helping make Alpha Quant Academy better for everyone! 🙏
+
+## Documentation map
+
+See [REPOSITORY_GUIDE.md](REPOSITORY_GUIDE.md) for project references and documentation maintenance rules.

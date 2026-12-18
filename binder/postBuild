@@ -1,4 +1,6 @@
 #!/bin/bash
+set -eu
 
-jupyter serverextension enable --py jupyterlab
-jupyter serverextension enable --py jupyterlab_templates
+# JupyterLab 4 discovers the installed server extensions automatically.
+jupyter lab --version
+jupyter server extension list

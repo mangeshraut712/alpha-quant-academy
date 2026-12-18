@@ -24,7 +24,7 @@
 </p>
 
 <p align="center">
-  <a href="http://mybinder.org/v2/gh/jpmorganchase/python-training/main?urlpath=lab">
+  <a href="https://mybinder.org/v2/gh/mangeshraut712/alpha-quant-academy/main?urlpath=lab">
     <img src="https://img.shields.io/badge/Launch-JupyterLab-F37626?style=for-the-badge&logo=jupyter" alt="Launch Binder">
   </a>
 </p>
@@ -72,9 +72,9 @@ Framed captures of the live app (current UI).
 ## 🚀 Quick Start
 
 ### Option 1: Cloud (No Installation)
-[![Binder](https://mybinder.org/badge_logo.svg)](http://mybinder.org/v2/gh/jpmorganchase/python-training/main?urlpath=lab)
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/mangeshraut712/alpha-quant-academy/main?urlpath=lab)
 
-Click the button above to launch a fully configured JupyterLab environment in your browser.
+Open this repository in JupyterLab with Binder. The first launch builds the environment from [binder/requirements.txt](binder/requirements.txt). Download your changes before closing the temporary session.
 
 ### Option 2: Local Installation
 
@@ -84,7 +84,7 @@ git clone https://github.com/mangeshraut712/alpha-quant-academy.git
 cd alpha-quant-academy
 
 # Create virtual environment
-python -m venv venv
+python3.12 -m venv venv
 source venv/bin/activate  # On Windows: venv\Scripts\activate
 
 # Install dependencies
@@ -94,12 +94,17 @@ pip install -r requirements.txt
 jupyter lab
 ```
 
-### Option 3: Docker
+### Option 3: Local container
+
+From the repository root, start JupyterLab with the Binder dependencies. This mounts the checkout read/write so saved notebooks stay on your machine.
 
 ```bash
-docker pull pythonfinanceacademy/pfa:latest
-docker run -p 8888:8888 pythonfinanceacademy/pfa:latest
+docker run --rm -it -p 127.0.0.1:8888:8888 \
+  -v "$PWD:/work" -w /work python:3.12-slim \
+  sh -ec 'python -m pip install -r binder/requirements.txt && exec jupyter lab --allow-root --ip=0.0.0.0 --no-browser'
 ```
+
+Open the localhost URL printed by JupyterLab. Keep the access token private.
 
 ---
 

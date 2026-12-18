@@ -285,7 +285,7 @@ cooldown_seconds = 300  # 5 minute cooldown between trades
 ## 🤝 Credits
 
 - **Original**: JPMorgan Chase Python Training
-- **Enhanced Engine**: Inspired by [nof1.ai Alpha Arena](https://github.com/nof1-ai-alpha-arena/nof1.ai-alpha-arena)
+- **Enhanced Engine**: Inspired by nof1.ai Alpha Arena
 
 ---
 

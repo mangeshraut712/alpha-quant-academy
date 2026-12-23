@@ -1,4 +1,4 @@
-"""Sharpe ratio must stay finite when a price series has no volatility."""
+"""Dashboard metrics stay finite, and generated OHLC bars stay internally consistent."""
 
 import importlib.util
 import math
@@ -142,3 +142,22 @@ def test_sharpe_is_return_over_volatility_when_prices_vary():
     assert metrics["annual_return"] == pytest.approx(returns.mean() * 252)
     assert metrics["sharpe"] == pytest.approx(expected)
     assert math.isfinite(metrics["sharpe"])
+
+
+def _assert_ohlc_brackets_open_and_close(df):
+    top = np.maximum(df["Open"].to_numpy(), df["Close"].to_numpy())
+    bottom = np.minimum(df["Open"].to_numpy(), df["Close"].to_numpy())
+    above = df["High"].to_numpy() + 1e-8 < top
+    below = df["Low"].to_numpy() - 1e-8 > bottom
+    assert not above.any(), f"{int(above.sum())} bars have High below Open or Close"
+    assert not below.any(), f"{int(below.sum())} bars have Low above Open or Close"
+    assert (df["High"] >= df["Low"]).all(), "High is below Low"
+
+
+@pytest.mark.parametrize("ticker", ["AAPL", "GOOGL", "MSFT", "AMZN", "META", "TSLA", "NVDA"])
+@pytest.mark.parametrize("days", [21, 252])
+def test_generated_dashboard_bars_keep_high_and_low_around_open_and_close(ticker, days):
+    """The candlestick chart plots these synthetic bars; High/Low must contain Open and Close."""
+    df = _load().generate_stock_data(ticker, days=days)
+    assert len(df) == days
+    _assert_ohlc_brackets_open_and_close(df)

@@ -87,7 +87,25 @@ def test_fundamental_analysis_tolerates_none_yahoo_fields(capsys):
     assert "Recommendation" in output
     assert "COMPETITIVE POSITION" in output
     assert "ANALYST SUMMARY" in output
-    # A missing beta must not be invented as the default 1.00 / Moderate.
+    # A None beta must not be invented as the default 1.00 / Moderate.
+    assert "1.00 → Moderate" not in output
+    assert "Beta (Market Sensitivity): N/A" in output
+
+
+def test_fundamental_analysis_does_not_invent_a_missing_beta(capsys):
+    """An omitted beta key is missing data, not a fabricated 1.00."""
+    analyst = _analyst_with_info(
+        {
+            "longName": "Uncovered Co",
+            "longBusinessSummary": "No analyst coverage.",
+            "recommendationKey": "none",
+        }
+    )
+
+    analyst.fundamental_analysis()
+    output = capsys.readouterr().out
+
+    assert "Beta (Market Sensitivity): N/A" in output
     assert "1.00 → Moderate" not in output
 
 

@@ -165,7 +165,7 @@ class AIStockAnalyst:
         print("\n\n🏆 COMPETITIVE POSITION")
         print("-" * 70)
         
-        beta = info.get('beta', 1)
+        beta = info.get('beta')
         if beta is None or pd.isna(beta):
             print("Beta (Market Sensitivity): N/A")
         else:

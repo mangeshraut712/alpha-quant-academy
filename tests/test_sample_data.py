@@ -10,7 +10,20 @@ import pytest
 pd = pytest.importorskip("pandas")
 np = pytest.importorskip("numpy")
 
-MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "generate_sample_data.py"
+ROOT = Path(__file__).resolve().parents[1]
+MODULE_PATH = ROOT / "scripts" / "generate_sample_data.py"
+COMMITTED_PRICES = ROOT / "data" / "sample_stock_prices.csv"
+COMMITTED_OPTIONS = ROOT / "data" / "sample_options_chain.csv"
+
+
+def _assert_ohlc_brackets_open_and_close(df):
+    top = np.maximum(df["Open"].to_numpy(), df["Close"].to_numpy())
+    bottom = np.minimum(df["Open"].to_numpy(), df["Close"].to_numpy())
+    above = df["High"].to_numpy() + 1e-8 < top
+    below = df["Low"].to_numpy() - 1e-8 > bottom
+    assert not above.any(), f"{int(above.sum())} bars have High below Open or Close"
+    assert not below.any(), f"{int(below.sum())} bars have Low above Open or Close"
+    assert (df["High"] >= df["Low"]).all(), "High is below Low"
 
 
 def _load(tmp_path, monkeypatch):
@@ -30,12 +43,7 @@ def test_stock_prices_keep_high_and_low_around_open_and_close(tmp_path, monkeypa
     np.random.seed(0)
     df = module.generate_stock_prices("TEST", periods=400)
 
-    top = np.maximum(df["Open"].to_numpy(), df["Close"].to_numpy())
-    bottom = np.minimum(df["Open"].to_numpy(), df["Close"].to_numpy())
-    above = df["High"].to_numpy() + 1e-8 < top
-    below = df["Low"].to_numpy() - 1e-8 > bottom
-    assert not above.any(), f"{int(above.sum())} bars have High below Open or Close"
-    assert not below.any(), f"{int(below.sum())} bars have Low above Open or Close"
+    _assert_ohlc_brackets_open_and_close(df)
 
 
 def test_generated_option_bid_does_not_exceed_ask(tmp_path):
@@ -45,5 +53,20 @@ def test_generated_option_bid_does_not_exceed_ask(tmp_path):
     subprocess.run([sys.executable, str(MODULE_PATH)], cwd=work, check=True)
 
     options = pd.read_csv(tmp_path / "data" / "sample_options_chain.csv")
+    crossed = options.loc[options["Bid"] > options["Ask"], ["Type", "Strike", "Bid", "Ask"]]
+    assert crossed.empty, "bid above ask:\n" + crossed.to_string(index=False)
+
+
+def test_committed_stock_prices_keep_high_and_low_around_open_and_close():
+    """Learners load data/sample_stock_prices.csv directly; those bars must be valid."""
+    df = pd.read_csv(COMMITTED_PRICES)
+    assert not df.empty
+    _assert_ohlc_brackets_open_and_close(df)
+
+
+def test_committed_option_bid_does_not_exceed_ask():
+    """Learners load data/sample_options_chain.csv directly; quotes must not be crossed."""
+    options = pd.read_csv(COMMITTED_OPTIONS)
+    assert not options.empty
     crossed = options.loc[options["Bid"] > options["Ask"], ["Type", "Strike", "Bid", "Ask"]]
     assert crossed.empty, "bid above ask:\n" + crossed.to_string(index=False)

@@ -76,7 +76,8 @@ class AIStockAnalyst:
         print(f"Industry: {info.get('industry', 'N/A')}")
         print(f"Country: {info.get('country', 'N/A')}")
         print("\nBusiness Summary:")
-        summary = info.get('longBusinessSummary', 'N/A')
+        # Yahoo returns None for uncovered tickers; dict.get's default does not apply.
+        summary = info.get('longBusinessSummary') or 'N/A'
         print(summary[:300] + "..." if len(summary) > 300 else summary)
         
         # Financial Ratios
@@ -144,7 +145,7 @@ class AIStockAnalyst:
         print("-" * 70)
         
         management = {
-            'Recommendation': info.get('recommendationKey', 'N/A').upper(),
+            'Recommendation': (info.get('recommendationKey') or 'N/A').upper(),
             'Target Mean Price': f"${info.get('targetMeanPrice', 'N/A')}",
             'Analyst Count': info.get('numberOfAnalystOpinions', 'N/A'),
         }
@@ -164,9 +165,12 @@ class AIStockAnalyst:
         print("\n\n🏆 COMPETITIVE POSITION")
         print("-" * 70)
         
-        beta = info.get('beta', 1)
-        volatility = "High" if beta > 1.5 else "Moderate" if beta > 0.8 else "Low"
-        print(f"Beta (Market Sensitivity): {beta:.2f} → {volatility} Volatility")
+        beta = info.get('beta')
+        if beta is None or pd.isna(beta):
+            print("Beta (Market Sensitivity): N/A")
+        else:
+            volatility = "High" if beta > 1.5 else "Moderate" if beta > 0.8 else "Low"
+            print(f"Beta (Market Sensitivity): {beta:.2f} → {volatility} Volatility")
         print(f"52-Week High: ${info.get('fiftyTwoWeekHigh', 'N/A')}")
         print(f"52-Week Low: ${info.get('fiftyTwoWeekLow', 'N/A')}")
         print(f"Avg Volume (3M): {self._format_large_number(info.get('averageVolume'))}")

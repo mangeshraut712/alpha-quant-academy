@@ -5,6 +5,7 @@ import runpy
 import sys
 import types
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -57,3 +58,54 @@ def test_percent_formatting_keeps_zero():
     assert analyst._format_percent(0.0) == "0.00%"
     assert analyst._format_percent(0.1234) == "12.34%"
     assert analyst._format_percent(None) == "N/A"
+
+
+def _analyst_with_info(info):
+    analyst = _analyst()
+    analyst.ticker = "TEST"
+    analyst.stock = SimpleNamespace(info=info)
+    return analyst
+
+
+def test_fundamental_analysis_tolerates_none_yahoo_fields(capsys):
+    """Yahoo often returns None for uncovered names; Feature 1 must finish."""
+    analyst = _analyst_with_info(
+        {
+            "longName": "Test Co",
+            "longBusinessSummary": None,
+            "recommendationKey": None,
+            "beta": None,
+            "trailingPE": None,
+        }
+    )
+
+    analyst.fundamental_analysis()
+    output = capsys.readouterr().out
+
+    assert "Business Summary:" in output
+    assert "N/A" in output
+    assert "Recommendation" in output
+    assert "COMPETITIVE POSITION" in output
+    assert "ANALYST SUMMARY" in output
+    # A missing beta must not be invented as the default 1.00 / Moderate.
+    assert "1.00 → Moderate" not in output
+
+
+def test_fundamental_analysis_still_prints_present_fields(capsys):
+    analyst = _analyst_with_info(
+        {
+            "longName": "Covered Co",
+            "longBusinessSummary": "Makes widgets for industrial customers.",
+            "recommendationKey": "buy",
+            "beta": 1.8,
+            "trailingPE": 18.0,
+        }
+    )
+
+    analyst.fundamental_analysis()
+    output = capsys.readouterr().out
+
+    assert "Makes widgets for industrial customers." in output
+    assert "BUY" in output
+    assert "1.80 → High Volatility" in output
+    assert "Fairly Valued" in output

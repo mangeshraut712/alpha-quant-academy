@@ -65,14 +65,19 @@ def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
     # Random walk with drift
     returns = np.random.normal(0.0005, 0.02, days)
     prices = 100 * np.exp(np.cumsum(returns))
-    
+    open_prices = prices * (1 + np.random.normal(0, 0.005, days))
+    close = prices
+    # Anchor the bar on the open and the close so neither sits outside high/low.
+    high = np.maximum(open_prices, close) * (1 + np.abs(np.random.normal(0, 0.01, days)))
+    low = np.minimum(open_prices, close) * (1 - np.abs(np.random.normal(0, 0.01, days)))
+
     # Generate OHLCV
     df = pd.DataFrame({
         'Date': dates,
-        'Open': prices * (1 + np.random.normal(0, 0.005, days)),
-        'High': prices * (1 + np.abs(np.random.normal(0, 0.01, days))),
-        'Low': prices * (1 - np.abs(np.random.normal(0, 0.01, days))),
-        'Close': prices,
+        'Open': open_prices,
+        'High': high,
+        'Low': low,
+        'Close': close,
         'Volume': np.random.randint(1000000, 10000000, days)
     })
     

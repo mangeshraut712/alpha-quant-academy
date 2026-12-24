@@ -55,3 +55,17 @@ def test_declining_unprofitable_company_is_short(model):
     signal = model.analyze({"pe_ratio": 40, "roe": -0.1, "debt_equity": 3, "revenue_growth": -0.1})
     assert signal.direction == "SHORT"
     assert signal.confidence == pytest.approx(0.85)  # 0.5 + 5 * 0.08, capped
+
+
+def test_zero_pe_does_not_amplify_negative_equity(model):
+    signal = model.analyze({**NEUTRAL, "pe_ratio": 0, "debt_equity": -3})
+    assert signal.direction == "NEUTRAL"
+    assert "Negative earnings" not in signal.reasoning
+    assert "Undervalued" not in signal.reasoning
+    assert "Negative equity (D/E -3.0)" in signal.reasoning
+
+
+def test_zero_pe_does_not_boost_a_marginal_score(model):
+    signal = model.analyze({**NEUTRAL, "pe_ratio": 0, "roe": 0.25})
+    assert signal.direction == "NEUTRAL"
+    assert "Undervalued" not in signal.reasoning

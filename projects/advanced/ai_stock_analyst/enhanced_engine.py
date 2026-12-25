@@ -12,6 +12,7 @@ Enhanced version inspired by nof1.ai Alpha Arena concepts:
 from __future__ import annotations
 
 import copy
+import math
 import random
 from collections import deque
 from dataclasses import dataclass, field
@@ -19,6 +20,19 @@ from datetime import datetime
 from uuid import uuid4
 
 import numpy as np
+
+
+def _finite_or_default(value, default):
+    """Return default when a model input is None or not a finite number."""
+    if value is None:
+        return default
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    if not math.isfinite(number):
+        return default
+    return number
 
 # =============================================================================
 # DATA CLASSES
@@ -87,11 +101,11 @@ class TechnicalModel(ModelEngine):
     
     def analyze(self, data: dict) -> MarketSignal:
         """Analyze technical indicators"""
-        price = data.get('price', 100)
-        sma_20 = data.get('sma_20', price * 0.98)
-        sma_50 = data.get('sma_50', price * 0.95)
-        rsi = data.get('rsi', 50)
-        macd = data.get('macd', 0)
+        price = _finite_or_default(data.get('price'), 100)
+        sma_20 = _finite_or_default(data.get('sma_20'), price * 0.98)
+        sma_50 = _finite_or_default(data.get('sma_50'), price * 0.95)
+        rsi = _finite_or_default(data.get('rsi'), 50)
+        macd = _finite_or_default(data.get('macd'), 0)
         
         # Scoring system
         score = 0
@@ -149,10 +163,10 @@ class FundamentalModel(ModelEngine):
     
     def analyze(self, data: dict) -> MarketSignal:
         """Analyze fundamental metrics"""
-        pe_ratio = data.get('pe_ratio', 20)
-        roe = data.get('roe', 0.15)
-        debt_equity = data.get('debt_equity', 0.5)
-        revenue_growth = data.get('revenue_growth', 0.05)
+        pe_ratio = _finite_or_default(data.get('pe_ratio'), 20)
+        roe = _finite_or_default(data.get('roe'), 0.15)
+        debt_equity = _finite_or_default(data.get('debt_equity'), 0.5)
+        revenue_growth = _finite_or_default(data.get('revenue_growth'), 0.05)
         
         score = 0
         reasoning_parts = []
@@ -423,7 +437,7 @@ class MultiModelEngine:
         direction = analysis['consensus']['direction']
         confidence = analysis['consensus']['confidence']
         
-        entry_price = data.get('price', 100)
+        entry_price = _finite_or_default(data.get('price'), 100)
         atr = data.get('atr', entry_price * 0.02)
         
         # Calculate stops and targets

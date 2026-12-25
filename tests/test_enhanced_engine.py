@@ -114,3 +114,48 @@ def test_negative_pe_is_penalized(engine):
     assert "Negative earnings" in signal.reasoning
     assert "Undervalued" not in signal.reasoning
     assert signal.direction == "NEUTRAL"
+
+
+ACTIONABLE = {
+    "rsi": 25,
+    "macd": 1.0,
+    "pe_ratio": 12,
+    "roe": 0.25,
+    "debt_equity": 0.2,
+    "revenue_growth": 0.2,
+    "news_sentiment": 0.5,
+    "social_sentiment": 0.5,
+    "analyst_rating": "buy",
+    "insider_activity": "buying",
+}
+
+
+def test_none_price_proposal_uses_the_default_price(engine):
+    proposal = engine.MultiModelEngine().generate_proposal(
+        "AAPL", {**ACTIONABLE, "price": None}
+    )
+    default_proposal = engine.MultiModelEngine().generate_proposal(
+        "AAPL", {**ACTIONABLE, "price": 100}
+    )
+
+    assert proposal is not None
+    assert default_proposal is not None
+    assert proposal.entry_price == default_proposal.entry_price == 100
+    assert proposal.stop_loss == default_proposal.stop_loss
+    assert proposal.take_profit == default_proposal.take_profit
+    assert proposal.size_pct == default_proposal.size_pct
+
+
+def test_nan_price_proposal_uses_the_default_price(engine):
+    proposal = engine.MultiModelEngine().generate_proposal(
+        "AAPL", {**ACTIONABLE, "price": float("nan")}
+    )
+    default_proposal = engine.MultiModelEngine().generate_proposal(
+        "AAPL", {**ACTIONABLE, "price": 100}
+    )
+
+    assert proposal is not None
+    assert default_proposal is not None
+    assert proposal.entry_price == default_proposal.entry_price == 100
+    assert proposal.stop_loss == default_proposal.stop_loss
+    assert proposal.take_profit == default_proposal.take_profit

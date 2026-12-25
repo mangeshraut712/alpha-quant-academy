@@ -437,7 +437,7 @@ class MultiModelEngine:
         direction = analysis['consensus']['direction']
         confidence = analysis['consensus']['confidence']
         
-        entry_price = data.get('price', 100)
+        entry_price = _finite_or_default(data.get('price'), 100)
         atr = data.get('atr', entry_price * 0.02)
         
         # Calculate stops and targets

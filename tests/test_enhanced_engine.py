@@ -74,3 +74,43 @@ def test_no_proposal_when_the_stop_distance_is_zero(engine):
     }
 
     assert multi.generate_proposal("AAPL", {"price": 100.0, "atr": 0.0}) is None
+
+
+def _assert_same_signal(actual, expected):
+    assert actual.direction == expected.direction
+    assert actual.confidence == expected.confidence
+    assert actual.reasoning == expected.reasoning
+
+
+def test_none_rsi_scores_like_the_default(engine):
+    model = engine.TechnicalModel()
+    _assert_same_signal(model.analyze({"rsi": None}), model.analyze({"rsi": 50}))
+
+
+def test_none_pe_ratio_scores_like_the_default(engine):
+    model = engine.FundamentalModel()
+    _assert_same_signal(model.analyze({"pe_ratio": None}), model.analyze({"pe_ratio": 20}))
+
+
+def test_none_roe_scores_like_the_default(engine):
+    model = engine.FundamentalModel()
+    _assert_same_signal(model.analyze({"roe": None}), model.analyze({"roe": 0.15}))
+
+
+def test_zero_pe_stays_unscored(engine):
+    signal = engine.FundamentalModel().analyze(
+        {"pe_ratio": 0, "roe": 0.05, "debt_equity": 1.0, "revenue_growth": 0.02}
+    )
+    assert "Zero P/E (unscored)" in signal.reasoning
+    assert "Undervalued" not in signal.reasoning
+    assert "Negative earnings" not in signal.reasoning
+    assert signal.direction == "NEUTRAL"
+
+
+def test_negative_pe_is_penalized(engine):
+    signal = engine.FundamentalModel().analyze(
+        {"pe_ratio": -8, "roe": 0.05, "debt_equity": 1.0, "revenue_growth": 0.02}
+    )
+    assert "Negative earnings" in signal.reasoning
+    assert "Undervalued" not in signal.reasoning
+    assert signal.direction == "NEUTRAL"

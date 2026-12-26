@@ -32,7 +32,7 @@ class _Widget:
         return False
 
 
-def _load():
+def _load(period="1Y"):
     """Import the dashboard module without starting Streamlit or Plotly."""
     plotly = ModuleType("plotly")
     plotly.__path__ = []
@@ -66,7 +66,7 @@ def _load():
             return "AAPL"
 
         def radio(self, *args, **kwargs):
-            return "1Y"
+            return period
 
         def checkbox(self, *args, **kwargs):
             return False
@@ -161,3 +161,17 @@ def test_generated_dashboard_bars_keep_high_and_low_around_open_and_close(ticker
     df = _load().generate_stock_data(ticker, days=days)
     assert len(df) == days
     _assert_ohlc_brackets_open_and_close(df)
+
+
+@pytest.mark.parametrize("period, days", [("1M", 21), ("3M", 63), ("6M", 126), ("1Y", 252)])
+def test_period_selection_keeps_the_same_recent_prices_and_volume(period, days):
+    year = _load("1Y")
+    selected = _load(period)
+
+    assert len(year.df) == len(year.benchmark) == 252
+    for full, window in [(year.df, selected.df), (year.benchmark, selected.benchmark)]:
+        # Each uncached app import timestamps its synthetic bars independently.
+        pd.testing.assert_frame_equal(
+            window.reset_index(drop=True), full.tail(days).reset_index(drop=True)
+        )
+    assert selected.metrics["current_price"] == year.metrics["current_price"]

@@ -63,6 +63,10 @@ const ProjectsSection = () => {
                 {projects.map((project, i) => (
                     <motion.div
                         key={project.id}
+                        id={`project-${project.id}`}
+                        tabIndex={-1}
+                        role="group"
+                        aria-label={project.title}
                         initial={{ opacity: 0, y: 20 }}
                         whileInView={{ opacity: 1, y: 0 }}
                         viewport={{ once: true }}

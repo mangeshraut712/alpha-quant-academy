@@ -1,4 +1,4 @@
-import { memo, useEffect, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
     Search, BookOpen, Clock, PlayCircle, FileText,
@@ -13,6 +13,10 @@ const SearchCommand = memo(function SearchCommand() {
     const [query, setQuery] = useState('');
     const [filter, setFilter] = useState('all');
 
+    const [waitingForProject, setWaitingForProject] = useState(false);
+    const results = useRef(null);
+    const input = useRef(null);
+
     // Flatten all searchable items
     const allItems = [
         ...curriculumData.tracks.flatMap(track =>
@@ -25,9 +29,9 @@ const SearchCommand = memo(function SearchCommand() {
                 icon: BookOpen,
             }))
         ),
-        { type: 'project', title: 'Stock Portfolio Tracker', level: 'Beginner', icon: FileText },
-        { type: 'project', title: 'Financial Dashboard', level: 'Intermediate', icon: FileText },
-        { type: 'project', title: 'AI Stock Analyst v2.0', level: 'Advanced', icon: Sparkles },
+        { type: 'project', target: 'project-1', title: 'Stock Portfolio Tracker', level: 'Beginner', icon: FileText },
+        { type: 'project', target: 'project-2', title: 'Financial Dashboard', level: 'Intermediate', icon: FileText },
+        { type: 'project', target: 'project-3', title: 'AI Stock Analyst v2.0', level: 'Advanced', icon: Sparkles },
         { type: 'tool', title: 'Launch JupyterLab', action: 'binder', icon: PlayCircle },
         { type: 'tool', title: 'View on GitHub', action: 'github', icon: ExternalLink },
     ];
@@ -40,14 +44,46 @@ const SearchCommand = memo(function SearchCommand() {
         return matchesQuery && matchesFilter;
     });
 
+    function closeSearch() {
+        setWaitingForProject(false);
+        setIsOpen(false);
+    }
+
+    function navigateResults(event, current = -1) {
+        if (event.nativeEvent.isComposing || event.keyCode === 229 ||
+            event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const buttons = results.current.querySelectorAll('button');
+        if (!buttons.length) return;
+        if (current === -1 && event.key === 'Enter') {
+            event.preventDefault();
+            buttons[0].click();
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const next = current + (event.key === 'ArrowDown' ? 1 : -1);
+            if (next === -1 || next === buttons.length) input.current.focus();
+            else buttons[next < 0 ? buttons.length - 1 : next].focus();
+        }
+    }
+
+    useEffect(() => {
+        if (!isOpen || !waitingForProject) return;
+        const observer = new MutationObserver(() => {
+            if (document.getElementById('projects')) setWaitingForProject(false);
+        });
+        observer.observe(document.body, { childList: true, subtree: true });
+        if (document.getElementById('projects')) setWaitingForProject(false);
+        return () => observer.disconnect();
+    }, [isOpen, waitingForProject]);
+
     useEffect(() => {
         function handleKeyDown(e) {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
-                setIsOpen(open => !open);
+                if (isOpen) closeSearch();
+                else setIsOpen(true);
             } else if (isOpen && e.key === 'Escape') {
                 e.preventDefault();
-                setIsOpen(false);
+                closeSearch();
             }
         }
 
@@ -59,6 +95,7 @@ const SearchCommand = memo(function SearchCommand() {
         <>
             {/* Search Trigger Button */}
             <button
+                aria-label="Quick Search"
                 onClick={() => setIsOpen(true)}
                 className="fixed bottom-6 left-6 z-50 flex items-center gap-2 px-4 py-2.5 bg-card border border-border rounded-full shadow-lg hover:shadow-xl transition-all group"
             >
@@ -73,7 +110,7 @@ const SearchCommand = memo(function SearchCommand() {
                     {/* Backdrop */}
                     <div
                         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                        onClick={() => setIsOpen(false)}
+                        onClick={closeSearch}
                     />
 
                     {/* Modal */}
@@ -87,15 +124,18 @@ const SearchCommand = memo(function SearchCommand() {
                         <div className="flex items-center gap-3 p-4 border-b border-slate-200 dark:border-slate-700">
                             <Search className="w-5 h-5 text-slate-400" />
                             <input
+                                ref={input}
+                                aria-label="Search modules, projects, tools"
+                                onKeyDown={event => navigateResults(event)}
                                 type="text"
                                 placeholder="Search modules, projects, tools..."
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                onChange={(e) => { setWaitingForProject(false); setQuery(e.target.value); }}
                                 className="flex-1 bg-transparent text-lg outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
                                 autoFocus
                             />
                             <button
-                                onClick={() => setIsOpen(false)}
+                                onClick={closeSearch}
                                 className="text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500"
                             >
                                 ESC
@@ -107,7 +147,8 @@ const SearchCommand = memo(function SearchCommand() {
                             {['all', 'module', 'project', 'tool'].map(f => (
                                 <button
                                     key={f}
-                                    onClick={() => setFilter(f)}
+                                    aria-pressed={filter === f}
+                                    onClick={() => { setWaitingForProject(false); setFilter(f); input.current.focus(); }}
                                     className={cn(
                                         "px-3 py-1 rounded-full text-xs font-bold capitalize transition-all",
                                         filter === f
@@ -120,8 +161,10 @@ const SearchCommand = memo(function SearchCommand() {
                             ))}
                         </div>
 
+                        {waitingForProject && <p role="status" className="px-4 py-2">Projects are still loading. Try again in a moment.</p>}
+
                         {/* Results */}
-                        <div className="max-h-[50vh] overflow-y-auto p-2">
+                        <div ref={results} className="max-h-[50vh] overflow-y-auto p-2">
                             {filteredItems.length === 0 ? (
                                 <div className="text-center py-12 text-slate-500">
                                     <Search className="w-12 h-12 mx-auto mb-3 opacity-30" />
@@ -132,16 +175,25 @@ const SearchCommand = memo(function SearchCommand() {
                                     {filteredItems.slice(0, 10).map((item, i) => (
                                         <button
                                             key={i}
+                                            onKeyDown={event => navigateResults(event, i)}
                                             onClick={() => {
                                                 if (item.action === 'binder') {
                                                     window.open('http://mybinder.org/v2/gh/mangeshraut712/alpha-quant-academy/main?urlpath=lab', '_blank');
                                                 } else if (item.action === 'github') {
                                                     window.open('https://github.com/mangeshraut712/alpha-quant-academy', '_blank');
+                                                } else if (item.target) {
+                                                    const card = document.getElementById(item.target);
+                                                    if (!card) {
+                                                        setWaitingForProject(true);
+                                                        return;
+                                                    }
+                                                    card.focus({ preventScroll: true });
+                                                    card.scrollIntoView({ block: 'center' });
                                                 } else if (item.file) {
                                                     // Scroll to curriculum section
                                                     document.getElementById('curriculum')?.scrollIntoView({ behavior: 'smooth' });
                                                 }
-                                                setIsOpen(false);
+                                                closeSearch();
                                             }}
                                             className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left group"
                                         >

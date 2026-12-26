@@ -50,7 +50,9 @@ def calculate_portfolio_value():
     for ticker, holdings in portfolio.items():
         shares = holdings['shares']
         avg_cost = holdings['avg_cost']
-        current_price = current_prices.get(ticker, avg_cost)
+        current_price = current_prices.get(ticker)
+        if pd.isna(current_price):
+            current_price = avg_cost
         
         cost_basis = shares * avg_cost
         current_value = shares * current_price

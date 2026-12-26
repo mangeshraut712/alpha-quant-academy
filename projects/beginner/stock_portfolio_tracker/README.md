@@ -48,6 +48,8 @@ portfolio = {
 }
 ```
 
+If a ticker is missing from `current_prices` or its quote is `None`, `NaN` or `pd.NA`, the tracker uses the average cost for that holding. A quoted price of zero stays zero.
+
 ### 3. Run the Tracker
 
 ```bash

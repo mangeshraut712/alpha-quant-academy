@@ -25,6 +25,7 @@ const GamificationPanel = memo(function GamificationPanel() {
             const now = new Date();
             setToday(localDay(now));
             const midnight = new Date(now);
+            // Hour 24 rolls over to the next local midnight, even on a daylight saving transition.
             midnight.setHours(24, 0, 0, 0);
             timer = setTimeout(refreshDay, midnight.getTime() - now.getTime());
         }

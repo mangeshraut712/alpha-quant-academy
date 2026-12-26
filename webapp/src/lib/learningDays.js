@@ -11,6 +11,7 @@ export function learningDays(completionDays, today = localDay()) {
         }
     }
 
+    // No finite day follows this value, so the first completion starts a new streak.
     let previous = -Infinity
     let run = 0
     let longestStreak = 0

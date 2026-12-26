@@ -44,6 +44,11 @@ const SearchCommand = memo(function SearchCommand() {
         return matchesQuery && matchesFilter;
     });
 
+    function closeSearch() {
+        setWaitingForProject(false);
+        setIsOpen(false);
+    }
+
     function navigateResults(event, current = -1) {
         if (event.nativeEvent.isComposing || event.keyCode === 229 ||
             event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -74,10 +79,11 @@ const SearchCommand = memo(function SearchCommand() {
         function handleKeyDown(e) {
             if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
                 e.preventDefault();
-                setIsOpen(open => !open);
+                if (isOpen) closeSearch();
+                else setIsOpen(true);
             } else if (isOpen && e.key === 'Escape') {
                 e.preventDefault();
-                setIsOpen(false);
+                closeSearch();
             }
         }
 
@@ -104,7 +110,7 @@ const SearchCommand = memo(function SearchCommand() {
                     {/* Backdrop */}
                     <div
                         className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-                        onClick={() => setIsOpen(false)}
+                        onClick={closeSearch}
                     />
 
                     {/* Modal */}
@@ -124,12 +130,12 @@ const SearchCommand = memo(function SearchCommand() {
                                 type="text"
                                 placeholder="Search modules, projects, tools..."
                                 value={query}
-                                onChange={(e) => setQuery(e.target.value)}
+                                onChange={(e) => { setWaitingForProject(false); setQuery(e.target.value); }}
                                 className="flex-1 bg-transparent text-lg outline-none text-slate-900 dark:text-white placeholder:text-slate-400"
                                 autoFocus
                             />
                             <button
-                                onClick={() => setIsOpen(false)}
+                                onClick={closeSearch}
                                 className="text-xs font-mono bg-slate-100 dark:bg-slate-800 px-2 py-1 rounded text-slate-500"
                             >
                                 ESC
@@ -142,7 +148,7 @@ const SearchCommand = memo(function SearchCommand() {
                                 <button
                                     key={f}
                                     aria-pressed={filter === f}
-                                    onClick={() => { setFilter(f); input.current.focus(); }}
+                                    onClick={() => { setWaitingForProject(false); setFilter(f); input.current.focus(); }}
                                     className={cn(
                                         "px-3 py-1 rounded-full text-xs font-bold capitalize transition-all",
                                         filter === f
@@ -187,7 +193,7 @@ const SearchCommand = memo(function SearchCommand() {
                                                     // Scroll to curriculum section
                                                     document.getElementById('curriculum')?.scrollIntoView({ behavior: 'smooth' });
                                                 }
-                                                setIsOpen(false);
+                                                closeSearch();
                                             }}
                                             className="w-full flex items-center gap-3 p-3 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors text-left group"
                                         >

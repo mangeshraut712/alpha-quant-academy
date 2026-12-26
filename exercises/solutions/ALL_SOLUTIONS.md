@@ -257,7 +257,7 @@ bounds = tuple((0, 0.50) for _ in range(n_assets))
 
 result = minimize(
     neg_sharpe_constrained,
-    initial_weights,
+    initial,
     method='SLSQP',
     bounds=bounds,
     constraints=constraints
@@ -311,9 +311,12 @@ scores = cross_val_score(clf, X_train_c_scaled, y_train_c, cv=5)
 print("Cross-Validation Scores:")
 print(f"  Folds: {scores}")
 print(f"  Mean: {scores.mean():.4f}")
-print(f"  Std: {scores.std():.4f}")
-print(f"  95% CI: [{scores.mean() - 2*scores.std():.4f}, {scores.mean() + 2*scores.std():.4f}]")
+print(f"  Fold standard deviation: {scores.std():.4f}")
+print(f"  Observed range: [{scores.min():.4f}, {scores.max():.4f}]")
 ```
+The range shows the lowest and highest accuracy among these five folds.
+The training samples overlap, so twice the fold standard deviation does
+not establish a 95% confidence interval for mean accuracy.
 
 ---
 
@@ -332,14 +335,14 @@ actuals = []
 # Rolling forecast
 for i in range(window_size, len(ts)):
     # Train on data up to point i
-    train = ts[:i]
+    train = ts.iloc[:i]
     
     # Fit model
     model = ARIMA(train, order=(5, 1, 2))
     fit = model.fit()
     
     # Forecast 1 step ahead
-    forecast = fit.forecast(steps=1)[0]
+    forecast = fit.forecast(steps=1).iloc[0]
     predictions.append(forecast)
     actuals.append(ts.iloc[i])
 

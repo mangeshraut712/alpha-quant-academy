@@ -19,11 +19,26 @@ const GamificationPanel = memo(function GamificationPanel() {
 
     const [today, setToday] = useState(() => localDay());
     useEffect(() => {
-        const midnight = new Date();
-        midnight.setHours(24, 0, 0, 0);
-        const timer = setTimeout(() => setToday(localDay()), midnight.getTime() - Date.now());
-        return () => clearTimeout(timer);
-    }, [today]);
+        let timer;
+        function refreshDay() {
+            clearTimeout(timer);
+            const now = new Date();
+            setToday(localDay(now));
+            const midnight = new Date(now);
+            midnight.setHours(24, 0, 0, 0);
+            timer = setTimeout(refreshDay, midnight.getTime() - now.getTime());
+        }
+
+        // Background tabs can miss midnight. Recheck on return and on edits.
+        refreshDay();
+        document.addEventListener('visibilitychange', refreshDay);
+        window.addEventListener('pageshow', refreshDay);
+        return () => {
+            clearTimeout(timer);
+            document.removeEventListener('visibilitychange', refreshDay);
+            window.removeEventListener('pageshow', refreshDay);
+        };
+    }, [completionDays]);
     const { currentStreak, longestStreak, speedLearner } = learningDays(completionDays, today);
 
     // Achievements

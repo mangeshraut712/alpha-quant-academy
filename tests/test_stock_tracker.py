@@ -8,7 +8,7 @@ from types import ModuleType
 
 import pytest
 
-pytest.importorskip("pandas")
+pd = pytest.importorskip("pandas")
 
 MODULE_PATH = (
     Path(__file__).resolve().parents[1]
@@ -73,3 +73,34 @@ def test_zero_cost_basis_does_not_report_nan(capsys):
     assert "+0.0%" not in report
     assert "nan" not in report.lower()
     assert "inf" not in report.lower()
+
+
+@pytest.mark.parametrize("missing", [None, float("nan"), pd.NA])
+def test_missing_quote_is_included_at_cost_in_portfolio_total(missing, capsys):
+    tracker = _load()
+    tracker.portfolio = {
+        "MISSING": {"shares": 2, "avg_cost": 30.0},
+        "QUOTED": {"shares": 1, "avg_cost": 20.0},
+    }
+    tracker.current_prices = {"MISSING": missing, "QUOTED": 25.0}
+
+    frame = tracker.calculate_portfolio_value()
+    tracker.portfolio_summary(frame)
+
+    assert "Current Value:       $85.00" in capsys.readouterr().out
+    row = frame.set_index("Ticker").loc["MISSING"]
+    assert row["Current Price"] == 30.0
+    assert row["Gain/Loss"] == 0.0
+    assert row["Return %"] == 0.0
+
+
+def test_explicit_zero_quote_is_not_missing():
+    tracker = _load()
+    tracker.portfolio = {"ZERO": {"shares": 2, "avg_cost": 30.0}}
+    tracker.current_prices = {"ZERO": 0.0}
+
+    row = tracker.calculate_portfolio_value().iloc[0]
+
+    assert row["Current Value"] == 0.0
+    assert row["Gain/Loss"] == -60.0
+    assert row["Return %"] == -100.0

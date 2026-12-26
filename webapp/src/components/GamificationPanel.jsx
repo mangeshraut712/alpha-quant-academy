@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
     Trophy, Flame, Target, Star, Zap, TrendingUp,
@@ -6,25 +6,25 @@ import {
 } from 'lucide-react';
 import { useCurriculumStore } from '../lib/store';
 import { curriculumData } from '../lib/constants';
+import { earnedXP, learningDays, localDay } from '../lib/learningDays';
 import { cn } from '../lib/utils';
 
 // Gamification: XP, Streaks, Achievements, Leaderboard
 const GamificationPanel = memo(function GamificationPanel() {
     const [activeTab, setActiveTab] = useState('progress');
-    const { completedModules, getTrackProgress } = useCurriculumStore();
+    const { completedModules, completionDays, getTrackProgress } = useCurriculumStore();
     const hasCompletedTrack = curriculumData.tracks.some(track =>
         getTrackProgress(track).percentage === 100
     );
 
-    // Calculate XP (100 XP per module)
-    const totalXP = completedModules.length * 100;
-    const level = Math.floor(totalXP / 500) + 1;
-    const xpToNextLevel = 500 - (totalXP % 500);
-    const progressPercent = ((totalXP % 500) / 500) * 100;
-
-    // Calculate streak (mock for demo)
-    const currentStreak = 3;
-    const longestStreak = 7;
+    const [today, setToday] = useState(() => localDay());
+    useEffect(() => {
+        const midnight = new Date();
+        midnight.setHours(24, 0, 0, 0);
+        const timer = setTimeout(() => setToday(localDay()), midnight.getTime() - Date.now());
+        return () => clearTimeout(timer);
+    }, [today]);
+    const { currentStreak, longestStreak, speedLearner } = learningDays(completionDays, today);
 
     // Achievements
     const achievements = [
@@ -33,10 +33,15 @@ const GamificationPanel = memo(function GamificationPanel() {
         { id: 'week_streak', name: 'Week Warrior', desc: '7-day learning streak', icon: Flame, unlocked: longestStreak >= 7, xp: 200 },
         { id: 'half_curriculum', name: 'Halfway There', desc: 'Complete 50% of curriculum', icon: Target, unlocked: completedModules.length >= 13, xp: 1000 },
         { id: 'all_projects', name: 'Project Pro', desc: 'Complete all 3 projects', icon: Award, unlocked: false, xp: 750 },
-        { id: 'speed_learner', name: 'Speed Learner', desc: 'Complete 5 modules in 1 day', icon: Zap, unlocked: false, xp: 300 },
+        { id: 'speed_learner', name: 'Speed Learner', desc: 'Complete 5 modules in 1 day', icon: Zap, unlocked: speedLearner, xp: 300 },
     ];
 
     const unlockedAchievements = achievements.filter(a => a.unlocked);
+
+    const totalXP = earnedXP(completedModules.length, achievements);
+    const level = Math.floor(totalXP / 500) + 1;
+    const xpToNextLevel = 500 - (totalXP % 500);
+    const progressPercent = ((totalXP % 500) / 500) * 100;
 
     return (
         <section className="px-6 py-24 max-w-6xl mx-auto">
@@ -66,7 +71,7 @@ const GamificationPanel = memo(function GamificationPanel() {
 
                 <div className="bg-gradient-to-br from-rose-500 to-pink-600 p-6 rounded-2xl text-white">
                     <Flame className="w-8 h-8 mb-2 opacity-80" />
-                    <div className="text-3xl font-bold">{currentStreak} Days</div>
+                    <div className="text-3xl font-bold">{currentStreak} {currentStreak === 1 ? 'Day' : 'Days'}</div>
                     <div className="text-sm opacity-80">Current Streak</div>
                 </div>
 

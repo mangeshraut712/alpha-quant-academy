@@ -157,8 +157,8 @@ portfolio_value = st.sidebar.number_input(
 st.markdown(f'<h1 class="main-header">📊 {selected_ticker} Dashboard</h1>', unsafe_allow_html=True)
 st.markdown('<p class="sub-header">Real-time stock analysis and portfolio insights</p>', unsafe_allow_html=True)
 
-# Load data
-df = generate_stock_data(selected_ticker, days)
+# Shorter windows should show the latest bars from the same simulated year.
+df = generate_stock_data(selected_ticker, period_map["1Y"]).tail(days)
 metrics = calculate_metrics(df)
 
 # ============================================================
@@ -351,7 +351,7 @@ with col_port2:
     st.markdown("#### Performance Comparison")
     
     # Generate comparison data
-    benchmark = generate_stock_data('SPY', days)
+    benchmark = generate_stock_data('SPY', period_map["1Y"]).tail(days)
     
     stock_norm = df['Close'] / df['Close'].iloc[0] * 100
     bench_norm = benchmark['Close'] / benchmark['Close'].iloc[0] * 100

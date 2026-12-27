@@ -123,3 +123,22 @@ def test_momentum_uses_every_analyst_recommendation_key(key, expected):
 
 def test_momentum_without_a_recommendation_is_neutral():
     assert _screener_with_real_scorers()._score_momentum({}) == 50
+
+
+@pytest.mark.parametrize(
+    "info, score, grade, category",
+    [
+        ({"trailingPE": 10}, 56.25, "C", "MIXED"),
+        ({"trailingPE": 20, "revenueGrowth": 0.1, "currentRatio": 3}, 59.5, "C", "MIXED"),
+        ({"revenueGrowth": 0.2, "currentRatio": 3}, 60.0, "B", "GOOD"),
+    ],
+)
+def test_overall_row_preserves_weighted_score(capsys, info, score, grade, category):
+    screener = _screener_with_real_scorers()
+    total = screener.screen_stock("TEST", SimpleNamespace(info=info))
+
+    output = capsys.readouterr().out
+    row = next(line for line in output.splitlines() if line.startswith("OVERALL QUALITY SCORE"))
+    assert total == pytest.approx(score)
+    assert row.split()[-2:] == [f"{score:.2f}", grade]
+    assert f"{category} QUALITY" in output

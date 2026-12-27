@@ -209,7 +209,7 @@ class StockScreener:
         
         print("-" * 70)
         final_grade = self._get_grade(total_score)
-        print(f"{'OVERALL QUALITY SCORE':.<30} {total_score:>3.0f} {final_grade:>3}")
+        print(f"{'OVERALL QUALITY SCORE':.<30} {total_score:>6.2f} {final_grade:>3}")
         
         # Investment recommendation
         print("\n\n🎯 SCREENING RESULT")

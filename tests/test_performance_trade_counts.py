@@ -36,3 +36,25 @@ def test_short_pnl_sign(analytics):
     metrics = analytics.calculate_metrics()
     assert metrics.total_pnl == pytest.approx(100)
     assert metrics.winning_trades == 1 and metrics.losing_trades == 0
+
+
+@pytest.mark.parametrize(
+    "exit_prices, biggest_win, biggest_loss",
+    [
+        ([], 0, 0),
+        ([100], 0, 0),
+        ([105, 110], 100, 0),
+        ([95, 90], 0, -100),
+        ([105, 110, 100, 95, 90], 100, -100),
+    ],
+)
+def test_extremes_only_include_trades_of_the_matching_sign(
+    analytics, exit_prices, biggest_win, biggest_loss
+):
+    for price in exit_prices:
+        analytics.record_trade(100, price, "LONG", 1_000, 1)
+
+    metrics = analytics.calculate_metrics()
+
+    assert metrics.biggest_win == pytest.approx(biggest_win)
+    assert metrics.biggest_loss == pytest.approx(biggest_loss)

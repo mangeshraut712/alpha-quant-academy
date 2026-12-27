@@ -66,7 +66,7 @@ npm run preview
 
 ## Learning assistant keyboard check
 
-Open the learning assistant, type a question and choose a quick prompt. Only the prompt should appear in the chat. The draft should stay editable, even if it matches the prompt. When using an input method, confirm a candidate with Enter and check that the text stays in the field. Press Enter again or choose **Send question** to send the draft once and clear it.
+Open the learning assistant, type a question and choose a quick prompt. Only the prompt should appear in the chat. The draft should stay editable, even if it matches the prompt. When using an input method, confirm a candidate with Enter and check that the text stays in the field. Press Enter again or choose **Send question** to send the draft once and clear it. Also select a candidate by tapping it, pause briefly, then press Enter. The first press should send the draft.
 
 ## 🎨 Design System
 

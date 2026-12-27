@@ -93,7 +93,7 @@ The app can be installed on any device:
 Offline features:
 - All static assets cached
 - Google Fonts cached for 1 year
-- Curriculum progress is stored locally and updates across tabs in the same browser profile. Wait for changes to appear before editing the same module in another tab.
+- Curriculum progress is stored locally and updates across tabs in the same browser profile. Before changing progress in another tab, wait for the first change to appear there. Simultaneous saves can overwrite each other even for different modules.
 
 ## 🔧 Development
 

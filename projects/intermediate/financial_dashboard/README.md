@@ -2,7 +2,9 @@
 
 ## 📋 Project Overview
 
-Build an interactive financial dashboard using Streamlit that provides real-time stock analysis, portfolio tracking, and data visualization.
+Explore simulated prices and portfolio charts in Streamlit. Changing the chart period selects recent bars from the same generated history. Moving averages and Bollinger bands include observations before the visible window.
+
+The 52-week range uses daily highs and lows over the trailing 52 weeks. Year-to-date return compares the last simulated close with the final close of the previous calendar year.
 
 ## 🎯 Learning Objectives
 

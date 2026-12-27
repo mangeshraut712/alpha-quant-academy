@@ -81,8 +81,19 @@ def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
         'Volume': np.random.randint(1000000, 10000000, days)
     })
     
-    df.set_index('Date', inplace=True)
-    return df
+    return df.set_index('Date')
+
+
+def annual_statistics(history: pd.DataFrame) -> dict:
+    """Use the last simulated bar as the reference date, independent of zoom."""
+    end = history.index[-1]
+    year = history.loc[history.index > end - pd.Timedelta(weeks=52)]
+    previous = history.loc[history.index.year < end.year, 'Close'].iloc[-1]
+    return {
+        'high_52w': year['High'].max(),
+        'low_52w': year['Low'].min(),
+        'ytd_return': history['Close'].iloc[-1] / previous - 1,
+    }
 
 
 def calculate_metrics(df: pd.DataFrame) -> dict:
@@ -107,8 +118,6 @@ def calculate_metrics(df: pd.DataFrame) -> dict:
         'volatility': volatility,
         'sharpe': sharpe,
         'max_drawdown': ((df['Close'] / df['Close'].cummax()) - 1).min(),
-        'high_52w': df['Close'].max(),
-        'low_52w': df['Close'].min(),
     }
 
 
@@ -155,11 +164,14 @@ portfolio_value = st.sidebar.number_input(
 
 # Header
 st.markdown(f'<h1 class="main-header">📊 {selected_ticker} Dashboard</h1>', unsafe_allow_html=True)
-st.markdown('<p class="sub-header">Real-time stock analysis and portfolio insights</p>', unsafe_allow_html=True)
+st.markdown('<p class="sub-header">Simulated prices and portfolio insights</p>', unsafe_allow_html=True)
 
-# Shorter windows should show the latest bars from the same simulated year.
-df = generate_stock_data(selected_ticker, period_map["1Y"]).tail(days)
+# Include the previous year-end and enough bars to warm up the longest average.
+history_days = period_map["1Y"] + 50
+history = generate_stock_data(selected_ticker, history_days)
+df = history.tail(days)
 metrics = calculate_metrics(df)
+metrics.update(annual_statistics(history))
 
 # ============================================================
 # Key Metrics Row
@@ -226,8 +238,8 @@ with col_chart:
     
     # Technical indicators
     if show_sma:
-        sma_20 = df['Close'].rolling(20).mean()
-        sma_50 = df['Close'].rolling(50).mean()
+        sma_20 = history['Close'].rolling(20).mean().tail(days)
+        sma_50 = history['Close'].rolling(50).mean().tail(days)
         
         fig.add_trace(go.Scatter(
             x=df.index, y=sma_20,
@@ -241,8 +253,8 @@ with col_chart:
         ))
     
     if show_bb:
-        bb_mid = df['Close'].rolling(20).mean()
-        bb_std = df['Close'].rolling(20).std()
+        bb_mid = history['Close'].rolling(20).mean().tail(days)
+        bb_std = history['Close'].rolling(20).std().tail(days)
         
         fig.add_trace(go.Scatter(
             x=df.index, y=bb_mid + 2*bb_std,
@@ -300,7 +312,7 @@ with col_stats:
             f"${metrics['low_52w']:.2f}",
             f"{df['Volume'].mean()/1e6:.1f}M",
             f"{df['Close'].pct_change().mean():.3%}",
-            f"{((df['Close'].iloc[-1] / df['Close'].iloc[0]) - 1):.1%}",
+            f"{metrics['ytd_return']:.1%}",
         ]
     })
     
@@ -351,7 +363,7 @@ with col_port2:
     st.markdown("#### Performance Comparison")
     
     # Generate comparison data
-    benchmark = generate_stock_data('SPY', period_map["1Y"]).tail(days)
+    benchmark = generate_stock_data('SPY', history_days).tail(days)
     
     stock_norm = df['Close'] / df['Close'].iloc[0] * 100
     bench_norm = benchmark['Close'] / benchmark['Close'].iloc[0] * 100

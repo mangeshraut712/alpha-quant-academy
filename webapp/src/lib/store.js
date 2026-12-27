@@ -1,6 +1,8 @@
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
+const progressKey = 'aqa-curriculum-progress'
+
 // Curriculum Progress Store (Zustand for 2025)
 export const useCurriculumStore = create(
     persist(
@@ -9,6 +11,11 @@ export const useCurriculumStore = create(
 
             toggleModule: (trackId, moduleName) => {
                 const moduleKey = `${trackId}-${moduleName}`
+                // Apply what the learner selected to the latest synchronous
+                // localStorage snapshot, even before a storage event arrives.
+                const wasComplete = get().completedModules.includes(moduleKey)
+                useCurriculumStore.persist?.rehydrate()
+                if (get().completedModules.includes(moduleKey) !== wasComplete) return
                 const { completedModules } = get()
 
                 if (completedModules.includes(moduleKey)) {
@@ -47,11 +54,26 @@ export const useCurriculumStore = create(
             resetProgress: () => set({ completedModules: [] }),
         }),
         {
-            name: 'aqa-curriculum-progress',
+            name: progressKey,
             storage: createJSONStorage(() => localStorage),
         }
     )
 )
+
+if (typeof window !== 'undefined' && useCurriculumStore.persist) {
+    // A cleared key must restore initial values, not retain the previous tab state.
+    useCurriculumStore.persist.setOptions({
+        merge: saved => ({ ...useCurriculumStore.getInitialState(), ...saved }),
+    })
+    const refreshProgress = ({ key, storageArea }) => {
+        if (storageArea === localStorage && (key === progressKey || key === null)) {
+            // A queued event may already be stale. Read without writing it back.
+            useCurriculumStore.persist.rehydrate()
+        }
+    }
+    window.addEventListener('storage', refreshProgress)
+    import.meta.hot?.dispose(() => window.removeEventListener('storage', refreshProgress))
+}
 
 // Simulation Store
 export const useSimulationStore = create((set) => ({

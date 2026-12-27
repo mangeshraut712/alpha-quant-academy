@@ -74,6 +74,8 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
             const readyTarget = () => {
                 const target = document.getElementById(id);
                 if (!target) return null;
+                // A saved position can be anywhere on the page, even below the fragment.
+                if (returning) return main.querySelector('[data-section-placeholder]') ? null : target;
                 const pendingAbove = Array.from(main.querySelectorAll('[data-section-placeholder]'))
                     .some(section => section.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
                 return pendingAbove ? null : target;
@@ -86,7 +88,7 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                 observer?.disconnect();
                 frame = requestAnimationFrame(() => {
                     if (returning) {
-                        if (window.scrollY < savedY) window.scrollTo({ top: savedY, behavior: 'instant' });
+                        window.scrollTo({ top: savedY, behavior: 'instant' });
                     } else {
                         target.scrollIntoView({ behavior: 'instant' });
                     }

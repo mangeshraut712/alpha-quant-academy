@@ -24,7 +24,7 @@ import { curriculumData } from './lib/constants'
 // Skeleton loader for lazy sections
 const SectionSkeleton = memo(function SectionSkeleton() {
   return (
-    <div className="px-6 py-16 max-w-6xl mx-auto">
+    <div data-section-placeholder="" className="px-6 py-16 max-w-6xl mx-auto">
       <div className="animate-pulse">
         <div className="h-4 w-32 bg-slate-200 dark:bg-slate-700 rounded mb-4" />
         <div className="h-10 w-64 bg-slate-200 dark:bg-slate-700 rounded mb-8" />

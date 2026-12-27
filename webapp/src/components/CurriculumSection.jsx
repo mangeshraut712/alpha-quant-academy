@@ -112,7 +112,7 @@ const CurriculumSection = ({ tracks, onToggle }) => {
                             </button>
 
                             {/* Modules */}
-                            <AnimatePresence>
+                            <AnimatePresence initial={false}>
                                 {isExpanded && (
                                     <motion.div
                                         initial={{ height: 0, opacity: 0 }}

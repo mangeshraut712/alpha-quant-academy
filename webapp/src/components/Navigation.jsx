@@ -10,6 +10,14 @@ const spring = {
     damping: 30
 };
 
+const navItems = [
+    { id: 'home', label: 'Home' },
+    { id: 'curriculum', label: 'Curriculum' },
+    { id: 'projects', label: 'Projects' },
+    { id: 'data', label: 'Data' },
+    { id: 'analyst', label: 'AI Analyst' },
+];
+
 const Navigation = memo(function Navigation({ activeSection, setActiveSection, onReset }) {
     const [isScrolled, setIsScrolled] = useState(false);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -21,18 +29,53 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    const navItems = [
-        { id: 'home', label: 'Home' },
-        { id: 'curriculum', label: 'Curriculum' },
-        { id: 'projects', label: 'Projects' },
-        { id: 'data', label: 'Data' },
-        { id: 'analyst', label: 'AI Analyst' },
-    ];
+    useEffect(() => {
+        let observer;
+        let frame;
+        const syncSection = () => {
+            observer?.disconnect();
+            cancelAnimationFrame(frame);
+            const id = window.location.hash.slice(1);
+            const current = navItems.find(item => item.id === id);
+            setActiveSection(current?.id ?? 'home');
+            if (!current) return;
+
+            // Earlier lazy sections can still shift an already mounted target.
+            const main = document.querySelector('main');
+            if (!main) return;
+            const scrollToTarget = () => {
+                const target = document.getElementById(id);
+                if (!target) return false;
+                const pendingAbove = Array.from(main.querySelectorAll('[data-section-placeholder]'))
+                    .some(section => section.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
+                if (pendingAbove) return false;
+                observer?.disconnect();
+                frame = requestAnimationFrame(() => {
+                    target.scrollIntoView({ behavior: 'instant' });
+                });
+                return true;
+            };
+            if (!scrollToTarget()) {
+                observer = new MutationObserver(scrollToTarget);
+                observer.observe(main, { childList: true });
+            }
+        };
+        syncSection();
+        window.addEventListener('hashchange', syncSection);
+        return () => {
+            observer?.disconnect();
+            cancelAnimationFrame(frame);
+            window.removeEventListener('hashchange', syncSection);
+        };
+    }, [setActiveSection]);
 
     const handleNavClick = (id) => {
-        setActiveSection(id);
         setMobileMenuOpen(false);
-        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        if (window.location.hash === '#' + id) {
+            document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+        } else {
+            window.location.hash = id;
+        }
     };
 
     return (
@@ -52,7 +95,7 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                     {/* Logo */}
                     <motion.a
                         href="#home"
-                        onClick={() => handleNavClick('home')}
+                        onClick={() => setMobileMenuOpen(false)}
                         className="flex items-center"
                         whileHover={{ scale: 1.05 }}
                         whileTap={{ scale: 0.95 }}
@@ -78,6 +121,7 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                         {navItems.map((item) => (
                             <motion.button
                                 key={item.id}
+                                aria-current={activeSection === item.id ? 'location' : undefined}
                                 onClick={() => handleNavClick(item.id)}
                                 className={cn(
                                     "relative px-4 py-2 rounded-full text-sm font-medium transition-colors",
@@ -190,6 +234,7 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                                 {navItems.map((item, i) => (
                                     <motion.button
                                         key={item.id}
+                                        aria-current={activeSection === item.id ? 'location' : undefined}
                                         onClick={() => handleNavClick(item.id)}
                                         className={cn(
                                             "block w-full text-left py-3.5 px-4 rounded-xl font-medium transition-colors",

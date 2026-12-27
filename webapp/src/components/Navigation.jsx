@@ -39,6 +39,13 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                 positions.set(navigation.currentEntry, window.scrollY);
             }
         };
+        // Lazy content may be too short for native restoration at page load.
+        const saveReadingPosition = () => {
+            if (!navItems.some(item => '#' + item.id === location.hash)) return;
+            if (history.state?.sectionScrollY !== window.scrollY) {
+                history.replaceState({ ...history.state, sectionScrollY: window.scrollY }, '');
+            }
+        };
         let observer;
         let frame;
         const cancelPending = () => {
@@ -50,6 +57,10 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
             const id = window.location.hash.slice(1);
             const current = navItems.find(item => item.id === id);
             setActiveSection(current?.id ?? 'home');
+            const loadType = !event && performance.getEntriesByType('navigation')[0]?.type;
+            const returning = loadType === 'reload' || loadType === 'back_forward';
+            const savedY = returning ? history.state?.sectionScrollY : undefined;
+            if (returning && !Number.isFinite(savedY)) return;
             const restored = positions.get(navigation?.currentEntry);
             if (restored !== undefined) {
                 frame = requestAnimationFrame(() => window.scrollTo({ top: restored, behavior: 'instant' }));
@@ -74,7 +85,11 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                 if (!target) return;
                 observer?.disconnect();
                 frame = requestAnimationFrame(() => {
-                    target.scrollIntoView({ behavior: 'instant' });
+                    if (returning) {
+                        if (window.scrollY === 0) window.scrollTo({ top: savedY, behavior: 'instant' });
+                    } else {
+                        target.scrollIntoView({ behavior: 'instant' });
+                    }
                 });
             };
             observer = new MutationObserver(alignWhenReady);
@@ -82,6 +97,8 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
             alignWhenReady();
         };
         syncSection();
+        document.addEventListener('scrollend', saveReadingPosition);
+        window.addEventListener('pagehide', saveReadingPosition);
         navigation?.addEventListener('navigate', rememberPosition);
         window.addEventListener('hashchange', syncSection);
         // Later search, pointer or scroll input supersedes a pending deep link.
@@ -89,6 +106,8 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
         interrupts.forEach(type => window.addEventListener(type, cancelPending, { passive: true, capture: true }));
         return () => {
             cancelPending();
+            document.removeEventListener('scrollend', saveReadingPosition);
+            window.removeEventListener('pagehide', saveReadingPosition);
             navigation?.removeEventListener('navigate', rememberPosition);
             window.removeEventListener('hashchange', syncSection);
             interrupts.forEach(type => window.removeEventListener(type, cancelPending, true));

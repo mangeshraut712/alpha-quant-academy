@@ -30,42 +30,68 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
     }, []);
 
     useEffect(() => {
+        // Some engines revisit the anchor instead of the last reading position.
+        // Keep offsets per history entry, including repeat visits to the same hash.
+        const positions = new WeakMap();
+        const navigation = window.navigation;
+        const rememberPosition = (event) => {
+            if (event.hashChange && navigation.currentEntry) {
+                positions.set(navigation.currentEntry, window.scrollY);
+            }
+        };
         let observer;
         let frame;
-        const syncSection = () => {
+        const cancelPending = () => {
             observer?.disconnect();
             cancelAnimationFrame(frame);
+        };
+        const syncSection = (event) => {
+            cancelPending();
             const id = window.location.hash.slice(1);
             const current = navItems.find(item => item.id === id);
             setActiveSection(current?.id ?? 'home');
-            if (!current) return;
-
-            // Earlier lazy sections can still shift an already mounted target.
+            const restored = positions.get(navigation?.currentEntry);
+            if (restored !== undefined) {
+                frame = requestAnimationFrame(() => window.scrollTo({ top: restored, behavior: 'instant' }));
+                return;
+            }
             const main = document.querySelector('main');
-            if (!main) return;
-            const scrollToTarget = () => {
+            if (!main || !current) return;
+
+            // For mounted sections the browser owns fragment scrolling and
+            // Back/Forward restoration, including offsets within the section.
+            const readyTarget = () => {
                 const target = document.getElementById(id);
-                if (!target) return false;
+                if (!target) return null;
                 const pendingAbove = Array.from(main.querySelectorAll('[data-section-placeholder]'))
                     .some(section => section.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING);
-                if (pendingAbove) return false;
+                return pendingAbove ? null : target;
+            };
+            if (event && readyTarget()) return;
+
+            const alignWhenReady = () => {
+                const target = readyTarget();
+                if (!target) return;
                 observer?.disconnect();
                 frame = requestAnimationFrame(() => {
                     target.scrollIntoView({ behavior: 'instant' });
                 });
-                return true;
             };
-            if (!scrollToTarget()) {
-                observer = new MutationObserver(scrollToTarget);
-                observer.observe(main, { childList: true });
-            }
+            observer = new MutationObserver(alignWhenReady);
+            observer.observe(main, { childList: true });
+            alignWhenReady();
         };
         syncSection();
+        navigation?.addEventListener('navigate', rememberPosition);
         window.addEventListener('hashchange', syncSection);
+        // Later search, pointer or scroll input supersedes a pending deep link.
+        const interrupts = ['keydown', 'pointerdown', 'wheel', 'touchstart'];
+        interrupts.forEach(type => window.addEventListener(type, cancelPending, { passive: true, capture: true }));
         return () => {
-            observer?.disconnect();
-            cancelAnimationFrame(frame);
+            cancelPending();
+            navigation?.removeEventListener('navigate', rememberPosition);
             window.removeEventListener('hashchange', syncSection);
+            interrupts.forEach(type => window.removeEventListener(type, cancelPending, true));
         };
     }, [setActiveSection]);
 

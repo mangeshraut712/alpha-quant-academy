@@ -86,7 +86,7 @@ const Navigation = memo(function Navigation({ activeSection, setActiveSection, o
                 observer?.disconnect();
                 frame = requestAnimationFrame(() => {
                     if (returning) {
-                        if (window.scrollY === 0) window.scrollTo({ top: savedY, behavior: 'instant' });
+                        if (window.scrollY < savedY) window.scrollTo({ top: savedY, behavior: 'instant' });
                     } else {
                         target.scrollIntoView({ behavior: 'instant' });
                     }

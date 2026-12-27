@@ -6,10 +6,6 @@ A cutting-edge educational platform for mastering Python in quantitative finance
 
 **Live site:** [https://mangeshraut712.github.io/alpha-quant-academy/](https://mangeshraut712.github.io/alpha-quant-academy/) (GitHub Pages; formerly Vercel).
 
-## Learning assistant keyboard check
-
-Open the learning assistant, type a question and choose a quick prompt. Only the prompt should appear in the chat. The draft should stay editable, even if it matches the prompt. When using an input method, confirm a candidate with Enter and check that the text stays in the field. Press Enter again or choose **Send question** to send the draft once and clear it.
-
 ## 🚀 Tech Stack (2025 Edition)
 
 | Technology | Version | Purpose |
@@ -67,6 +63,10 @@ npm run build
 # Preview production
 npm run preview
 ```
+
+## Learning assistant keyboard check
+
+Open the learning assistant, type a question and choose a quick prompt. Only the prompt should appear in the chat. The draft should stay editable, even if it matches the prompt. When using an input method, confirm a candidate with Enter and check that the text stays in the field. Press Enter again or choose **Send question** to send the draft once and clear it.
 
 ## 🎨 Design System
 

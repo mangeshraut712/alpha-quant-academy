@@ -1,4 +1,4 @@
-import { memo, useState } from 'react';
+import { memo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
     MessageCircle, X, Send, Bot, User, Sparkles,
@@ -18,6 +18,9 @@ const AIAssistant = memo(function AIAssistant() {
     const [input, setInput] = useState('');
     const [isTyping, setIsTyping] = useState(false);
 
+    const composing = useRef(false);
+    const compositionEnd = useRef(null);
+
     // Quick prompts
     const quickPrompts = [
         { icon: BookOpen, text: "What should I learn first?" },
@@ -26,12 +29,11 @@ const AIAssistant = memo(function AIAssistant() {
         { icon: Lightbulb, text: "Best Python practices" },
     ];
 
-    const handleSend = async (text = input) => {
+    const handleSend = (text) => {
         if (!text.trim()) return;
 
         // Add user message
         setMessages(prev => [...prev, { role: 'user', content: text }]);
-        setInput('');
         setIsTyping(true);
 
         // Simulate AI response (in production, this would call an API)
@@ -53,6 +55,25 @@ const AIAssistant = memo(function AIAssistant() {
             setMessages(prev => [...prev, { role: 'assistant', content: response }]);
             setIsTyping(false);
         }, 1500);
+    };
+
+    const submitDraft = () => {
+        if (!input.trim() || composing.current) return;
+        handleSend(input);
+        setInput('');
+    };
+
+    const resetComposition = () => {
+        composing.current = false;
+        clearTimeout(compositionEnd.current);
+        compositionEnd.current = null;
+    };
+
+    const handleKeyDown = (event) => {
+        if (event.key !== 'Enter' || event.defaultPrevented || event.repeat || event.nativeEvent.isComposing) return;
+        // Some IMEs end composition just before the confirmation keydown.
+        if (event.nativeEvent.keyCode === 229 && compositionEnd.current !== null) return;
+        submitDraft();
     };
 
     return (
@@ -158,12 +179,23 @@ const AIAssistant = memo(function AIAssistant() {
                                 type="text"
                                 value={input}
                                 onChange={(e) => setInput(e.target.value)}
-                                onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+                                onCompositionStart={() => { composing.current = true; }}
+                                onCompositionEnd={() => {
+                                    composing.current = false;
+                                    clearTimeout(compositionEnd.current);
+                                    compositionEnd.current = setTimeout(() => { compositionEnd.current = null; }, 0);
+                                }}
+                                onBlur={resetComposition}
+                                onKeyUp={(event) => {
+                                    if (event.key === 'Enter' && !composing.current) resetComposition();
+                                }}
+                                onKeyDown={handleKeyDown}
                                 placeholder="Ask me anything..."
                                 className="min-w-0 flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm outline-none focus:ring-2 focus:ring-violet-500 text-slate-900 dark:text-white"
                             />
                             <button
-                                onClick={() => handleSend()}
+                                aria-label="Send question"
+                                onClick={submitDraft}
                                 disabled={!input.trim()}
                                 className="w-10 h-10 rounded-xl bg-violet-600 text-white flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed hover:bg-violet-700 transition-colors"
                             >

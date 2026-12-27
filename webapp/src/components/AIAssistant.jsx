@@ -19,7 +19,7 @@ const AIAssistant = memo(function AIAssistant() {
     const [isTyping, setIsTyping] = useState(false);
 
     const composing = useRef(false);
-    const compositionEnd = useRef(null);
+    const awaitingConfirmation = useRef(false);
 
     // Quick prompts
     const quickPrompts = [
@@ -65,14 +65,14 @@ const AIAssistant = memo(function AIAssistant() {
 
     const resetComposition = () => {
         composing.current = false;
-        clearTimeout(compositionEnd.current);
-        compositionEnd.current = null;
+        awaitingConfirmation.current = false;
     };
 
     const handleKeyDown = (event) => {
         if (event.key !== 'Enter' || event.defaultPrevented || event.repeat || event.nativeEvent.isComposing) return;
-        // Some IMEs end composition just before the confirmation keydown.
-        if (event.nativeEvent.keyCode === 229 && compositionEnd.current !== null) return;
+        // Some IMEs report Enter with isComposing=false after compositionend.
+        // Legacy 229 distinguishes that confirmation from a normal Enter until keyup.
+        if (event.nativeEvent.keyCode === 229 && awaitingConfirmation.current) return;
         submitDraft();
     };
 
@@ -182,13 +182,11 @@ const AIAssistant = memo(function AIAssistant() {
                                 onCompositionStart={() => { composing.current = true; }}
                                 onCompositionEnd={() => {
                                     composing.current = false;
-                                    clearTimeout(compositionEnd.current);
-                                    compositionEnd.current = setTimeout(() => { compositionEnd.current = null; }, 0);
+                                    awaitingConfirmation.current = true;
                                 }}
                                 onBlur={resetComposition}
-                                onKeyUp={(event) => {
-                                    if (event.key === 'Enter' && !composing.current) resetComposition();
-                                }}
+                                onKeyUp={() => { awaitingConfirmation.current = false; }}
+                                onPointerDown={() => { awaitingConfirmation.current = false; }}
                                 onKeyDown={handleKeyDown}
                                 placeholder="Ask me anything..."
                                 className="min-w-0 flex-1 px-4 py-2.5 bg-slate-100 dark:bg-slate-800 rounded-xl text-sm outline-none focus:ring-2 focus:ring-violet-500 text-slate-900 dark:text-white"

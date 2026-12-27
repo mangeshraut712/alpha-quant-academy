@@ -71,6 +71,8 @@ cd scripts
 python generate_sample_data.py
 ```
 
+The economic indicators file contains one observation per calendar month end from January 2020 through December 2024, including leap days.
+
 This regenerates all files with new random data (controlled seed for reproducibility).
 
 ## 💡 Usage Examples

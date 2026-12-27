@@ -128,7 +128,7 @@ print("✅ Created: data/sample_options_chain.csv")
 # 5. Economic Indicators Dataset
 # ============================================================
 
-dates = pd.date_range('2020-01-01', '2024-12-31', freq='ME')
+dates = pd.date_range('2020-01-01', '2024-12-31', freq=pd.offsets.MonthEnd())
 economic_data = pd.DataFrame({
     'Date': dates,
     'GDP_Growth': np.random.normal(2.5, 1.0, len(dates)),

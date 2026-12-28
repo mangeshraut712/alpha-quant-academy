@@ -29,6 +29,21 @@ def _load():
     return module
 
 
+def test_empty_portfolio_explains_how_to_start_without_plotting(capsys):
+    tracker = _load()
+    tracker.portfolio = {}
+    tracker.plot_allocation = Mock()
+    tracker.plot_value_history = Mock()
+
+    tracker.main()
+
+    output = capsys.readouterr().out
+    assert "No holdings" in output
+    assert "Add a stock" in output
+    tracker.plot_allocation.assert_not_called()
+    tracker.plot_value_history.assert_not_called()
+
+
 def test_long_position_return_is_gain_over_cost():
     tracker = _load()
     tracker.portfolio = {"AAPL": {"shares": 50, "avg_cost": 150.0}}

@@ -199,6 +199,10 @@ def main():
     """Main function to run portfolio tracker."""
     print("\n🚀 Starting Stock Portfolio Tracker...")
     
+    if not portfolio:
+        print("No holdings. Add a stock to the portfolio dictionary in stock_tracker.py and run again.")
+        return
+
     # Calculate portfolio
     df = calculate_portfolio_value()
     

@@ -32,7 +32,7 @@ class _Widget:
         return False
 
 
-def _load(period="1Y", indicators=False):
+def _load(period="1Y", indicators=False, portfolio=100_000, pie=None):
     """Import the dashboard module without starting Streamlit or Plotly."""
     plotly = ModuleType("plotly")
     plotly.__path__ = []
@@ -46,7 +46,7 @@ def _load(period="1Y", indicators=False):
         ("Bar", graph_objects),
     ):
         setattr(graph_objects, name, _Widget())
-    express.pie = _Widget()
+    express.pie = pie or _Widget()
     express.histogram = _Widget()
     express.colors = _Widget()
 
@@ -72,7 +72,7 @@ def _load(period="1Y", indicators=False):
             return indicators
 
         def number_input(self, *args, **kwargs):
-            return 100_000
+            return portfolio
 
         def __getattr__(self, name):
             return _Widget()
@@ -212,3 +212,19 @@ def test_annual_statistics_use_prior_close_and_exclude_old_extremes():
     assert stats["high_52w"] == 115
     assert stats["low_52w"] == 95
     assert stats["ytd_return"] == pytest.approx(0.1)
+
+
+def test_allocation_hover_scales_with_portfolio_without_changing_weights():
+    calls = []
+
+    def capture(frame, **kwargs):
+        calls.append((frame, kwargs))
+        return _Widget()
+
+    for amount in (100_000, 200_000):
+        _load(portfolio=amount, pie=capture)
+    assert len(calls) == 2
+    for (frame, options), multiplier in zip(calls, [1, 2]):
+        assert options["hover_data"]["Value"] == ":$,.2f"
+        assert frame[options["values"]].tolist() == [0.60, 0.25, 0.10, 0.05]
+        assert frame["Value"].tolist() == [multiplier * v for v in [60000, 25000, 10000, 5000]]

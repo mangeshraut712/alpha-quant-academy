@@ -44,6 +44,10 @@ A cutting-edge educational platform for mastering Python in quantitative finance
 - **Screen Reader** - Semantic HTML + ARIA labels
 - **Color Contrast** - 4.5:1 minimum ratio
 
+### AI Analyst
+
+In AI Analyst, select **Learning Guide** to see the steps for Models, Risk and Backtest. Select it again to hide the guide without leaving the current tab. In Backtest, **Play example** replays fixed sample results without running the Python engine.
+
 ### Quick Search
 
 Open Quick Search with Ctrl+K or Command+K. Choose Projects, press Down twice and press Enter to focus the Financial Dashboard card. Up from the search field starts at the last visible result. Enter in the field selects the first result. Escape dismisses the search without opening a result.

@@ -70,3 +70,16 @@ def test_committed_option_bid_does_not_exceed_ask():
     assert not options.empty
     crossed = options.loc[options["Bid"] > options["Ask"], ["Type", "Strike", "Bid", "Ask"]]
     assert crossed.empty, "bid above ask:\n" + crossed.to_string(index=False)
+
+
+def test_economic_indicators_cover_every_calendar_month_end(tmp_path, monkeypatch):
+    from calendar import monthrange
+    from datetime import date
+
+    _load(tmp_path, monkeypatch)
+    indicators = pd.read_csv(tmp_path / "data" / "economic_indicators.csv")
+    assert indicators["Date"].tolist() == [
+        date(year, month, monthrange(year, month)[1]).isoformat()
+        for year in range(2020, 2025)
+        for month in range(1, 13)
+    ]

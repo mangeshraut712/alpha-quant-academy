@@ -32,7 +32,7 @@ class _Widget:
         return False
 
 
-def _load(period="1Y"):
+def _load(period="1Y", indicators=False):
     """Import the dashboard module without starting Streamlit or Plotly."""
     plotly = ModuleType("plotly")
     plotly.__path__ = []
@@ -69,7 +69,7 @@ def _load(period="1Y"):
             return period
 
         def checkbox(self, *args, **kwargs):
-            return False
+            return indicators
 
         def number_input(self, *args, **kwargs):
             return 100_000
@@ -175,3 +175,40 @@ def test_period_selection_keeps_the_same_recent_prices_and_volume(period, days):
             window.reset_index(drop=True), full.tail(days).reset_index(drop=True)
         )
     assert selected.metrics["current_price"] == year.metrics["current_price"]
+
+
+@pytest.mark.parametrize("period", ["1M", "3M", "6M", "1Y"])
+def test_zoom_keeps_annual_statistics_and_indicator_history(period):
+    app = _load(period, indicators=True)
+    history = app.generate_stock_data("AAPL", 302)
+    close = history["Close"]
+    annual = history.loc[history.index > history.index[-1] - pd.Timedelta(weeks=52)]
+    prior = close[close.index.year < close.index[-1].year].iloc[-1]
+    stats = app.stats_df.set_index("Metric")["Value"]
+    assert stats["52-Week High"] == f"${annual['High'].max():.2f}"
+    assert stats["52-Week Low"] == f"${annual['Low'].min():.2f}"
+    assert stats["YTD Return"] == f"{close.iloc[-1] / prior - 1:.1%}"
+    for actual, expected in [
+        (app.sma_20, close.rolling(20).mean()),
+        (app.sma_50, close.rolling(50).mean()),
+        (app.bb_mid, close.rolling(20).mean()),
+        (app.bb_std, close.rolling(20).std()),
+    ]:
+        assert actual.index.equals(app.df.index)
+        assert actual.notna().all()
+        np.testing.assert_allclose(actual, expected.tail(len(app.df)))
+
+
+def test_annual_statistics_use_prior_close_and_exclude_old_extremes():
+    history = pd.DataFrame(
+        {
+            "Close": [80, 100, 105, 110],
+            "High": [200, 103, 108, 115],
+            "Low": [10, 95, 101, 104],
+        },
+        index=pd.to_datetime(["2025-01-03", "2025-12-31", "2026-01-01", "2026-01-02"]),
+    )
+    stats = _load().annual_statistics(history)
+    assert stats["high_52w"] == 115
+    assert stats["low_52w"] == 95
+    assert stats["ytd_return"] == pytest.approx(0.1)

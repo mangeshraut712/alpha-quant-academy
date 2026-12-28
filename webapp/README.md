@@ -6,6 +6,18 @@ A cutting-edge educational platform for mastering Python in quantitative finance
 
 **Live site:** [https://mangeshraut712.github.io/alpha-quant-academy/](https://mangeshraut712.github.io/alpha-quant-academy/) (GitHub Pages; formerly Vercel).
 
+## Learning Dashboard
+
+Each checked module earns 100 XP. Each unlocked badge adds its displayed bonus once.
+Unchecking a module removes its points and any bonuses it no longer qualifies for.
+Progress and completion dates stay in this browser. Reset clears both.
+
+A streak counts consecutive local dates with at least one completed module. Yesterday's
+streak stays active through today. Undated completions from older versions still earn
+module and track credit, but do not count toward time-based badges.
+
+Run `node --test tests/learningDays.test.js` from `webapp` to check progress calculations.
+
 ## 🚀 Tech Stack (2025 Edition)
 
 | Technology | Version | Purpose |

@@ -1,3 +1,4 @@
+import { localDay } from './learningDays.js'
 import { create } from 'zustand'
 import { persist, createJSONStorage } from 'zustand/middleware'
 
@@ -8,6 +9,7 @@ export const useCurriculumStore = create(
     persist(
         (set, get) => ({
             completedModules: [],
+            completionDays: {},
 
             toggleModule: (trackId, moduleName) => {
                 const moduleKey = `${trackId}-${moduleName}`
@@ -17,11 +19,14 @@ export const useCurriculumStore = create(
                 useCurriculumStore.persist?.rehydrate()
                 if (get().completedModules.includes(moduleKey) !== wasComplete) return
                 const { completedModules } = get()
+                const completionDays = { ...get().completionDays }
 
                 if (completedModules.includes(moduleKey)) {
-                    set({ completedModules: completedModules.filter(m => m !== moduleKey) })
+                    delete completionDays[moduleKey]
+                    set({ completedModules: completedModules.filter(m => m !== moduleKey), completionDays })
                 } else {
-                    set({ completedModules: [...completedModules, moduleKey] })
+                    completionDays[moduleKey] = localDay()
+                    set({ completedModules: [...completedModules, moduleKey], completionDays })
                 }
             },
 
@@ -51,7 +56,7 @@ export const useCurriculumStore = create(
                 }
             },
 
-            resetProgress: () => set({ completedModules: [] }),
+            resetProgress: () => set({ completedModules: [], completionDays: {} }),
         }),
         {
             name: progressKey,

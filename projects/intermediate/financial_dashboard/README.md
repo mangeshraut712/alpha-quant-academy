@@ -2,7 +2,7 @@
 
 ## 📋 Project Overview
 
-Explore simulated prices and portfolio charts in Streamlit. Changing the chart period selects recent bars from the same generated history. Moving averages and Bollinger bands include observations before the visible window.
+Explore simulated prices and portfolio charts in Streamlit. Changing the chart period selects recent bars from the same generated history. Moving averages and Bollinger bands include observations before the visible window. Hover over a portfolio slice to see its dollar amount at the selected portfolio value.
 
 The 52-week range uses daily highs and lows over the trailing 52 weeks. Year-to-date return compares the last simulated close with the final close of the previous calendar year.
 

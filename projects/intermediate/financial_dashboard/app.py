@@ -353,7 +353,7 @@ with col_port1:
     allocation['Value'] = allocation['Weight'] * portfolio_value
     
     fig_pie = px.pie(
-        allocation, values='Weight', names='Asset',
+        allocation, values='Weight', names='Asset', hover_data={'Value': ':$,.2f'},
         color_discrete_sequence=px.colors.qualitative.Set2
     )
     fig_pie.update_layout(height=300, margin={"l": 0, "r": 0, "t": 30, "b": 0})

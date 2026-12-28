@@ -1,6 +1,15 @@
-import { createContext, useContext, useEffect, useState, useCallback } from 'react'
+import { createContext, useContext, useEffect, useState, useCallback, useSyncExternalStore } from 'react'
 
 const ThemeContext = createContext(undefined)
+
+const darkQuery = '(prefers-color-scheme: dark)'
+const systemIsDark = () => window.matchMedia(darkQuery).matches
+
+function subscribeToScheme(notify) {
+    const media = window.matchMedia(darkQuery)
+    media.addEventListener('change', notify)
+    return () => media.removeEventListener('change', notify)
+}
 
 export function ThemeProvider({ children, defaultTheme = 'system', storageKey = 'aqa-theme' }) {
     const [theme, setTheme] = useState(() => {
@@ -10,20 +19,14 @@ export function ThemeProvider({ children, defaultTheme = 'system', storageKey = 
         return defaultTheme
     })
 
+    const prefersDark = useSyncExternalStore(subscribeToScheme, systemIsDark, () => false)
+    const isDark = theme === 'dark' || (theme === 'system' && prefersDark)
+
     useEffect(() => {
         const root = window.document.documentElement
-        root.classList.remove('light', 'dark')
-
-        if (theme === 'system') {
-            const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light'
-            root.classList.add(systemTheme)
-            return
-        }
-
-        root.classList.add(theme)
-    }, [theme])
+        root.classList.toggle('light', !isDark)
+        root.classList.toggle('dark', isDark)
+    }, [isDark])
 
     const setThemeAndStore = useCallback((newTheme) => {
         localStorage.setItem(storageKey, newTheme)
@@ -31,14 +34,14 @@ export function ThemeProvider({ children, defaultTheme = 'system', storageKey = 
     }, [storageKey])
 
     const toggleTheme = useCallback(() => {
-        setThemeAndStore(theme === 'light' ? 'dark' : 'light')
-    }, [theme, setThemeAndStore])
+        setThemeAndStore(isDark ? 'light' : 'dark')
+    }, [isDark, setThemeAndStore])
 
     const value = {
         theme,
         setTheme: setThemeAndStore,
         toggleTheme,
-        isDark: theme === 'dark' || (theme === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches),
+        isDark,
     }
 
     return (

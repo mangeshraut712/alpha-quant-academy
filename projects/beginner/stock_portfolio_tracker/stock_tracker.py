@@ -114,17 +114,18 @@ def portfolio_summary(df):
 # ============================================================
 
 def plot_allocation(df):
-    """Plot allocation when the portfolio has positive value, and show holding returns."""
+    """Show holding returns and plot allocation when a pie can represent the values."""
     _, axes = plt.subplots(1, 2, figsize=(14, 5))
     
     # Pie chart - Allocation
     colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6']
-    if df['Current Value'].sum() > 0:
-        axes[0].pie(df['Current Value'], labels=df['Ticker'], autopct='%1.1f%%',
+    values = df['Current Value']
+    if values.sum() > 0 and (values >= 0).all():
+        axes[0].pie(values, labels=df['Ticker'], autopct='%1.1f%%',
                     colors=colors, startangle=90, explode=[0.02]*len(df))
     else:
         axes[0].set_axis_off()
-        axes[0].text(0.5, 0.5, 'No allocation to show at zero or negative value.',
+        axes[0].text(0.5, 0.5, 'Allocation requires a total above zero\nand no negative holding values.',
                      ha='center', va='center')
     axes[0].set_title('Portfolio Allocation', fontsize=14, fontweight='bold')
     

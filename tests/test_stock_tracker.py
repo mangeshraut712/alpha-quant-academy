@@ -134,6 +134,20 @@ def test_zero_value_skips_pie_but_shows_loss(monkeypatch):
     assert returns.annotate.call_args.args[0] == "-100.0%"
 
 
+def test_negative_holding_skips_pie_even_with_positive_total(monkeypatch):
+    tracker = _load()
+    tracker.portfolio = {
+        "LONG": {"shares": 2, "avg_cost": 10.0},
+        "SHORT": {"shares": -1, "avg_cost": 5.0},
+    }
+    tracker.current_prices = {"LONG": 10.0, "SHORT": 5.0}
+    allocation, returns = _plot_holdings(tracker, monkeypatch)
+
+    allocation.pie.assert_not_called()
+    assert "negative" in allocation.text.call_args.args[2].lower()
+    assert list(returns.bar.call_args.args[0]) == ["LONG", "SHORT"]
+
+
 def test_chart_distinguishes_zero_basis_from_break_even(monkeypatch):
     tracker = _load()
     tracker.portfolio = {

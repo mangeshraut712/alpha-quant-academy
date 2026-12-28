@@ -249,3 +249,17 @@ def test_approval_rechecks_daily_limit_even_without_cooldown(engine):
     assert proposal.status == "pending"
     assert analyst.pending_proposals == [proposal]
     assert analyst.active_trades == []
+
+
+@pytest.mark.parametrize("field", ["atr", "volatility"])
+@pytest.mark.parametrize("missing", [None, float("nan"), float("inf"), -float("inf")])
+def test_optional_risk_inputs_match_omission_in_pending_queue(engine, field, missing):
+    inputs = dict(ACTIONABLE, price=100)
+    baseline = engine.EnhancedAIAnalyst().generate_trade_proposal("TEST", inputs)
+    analyst = engine.EnhancedAIAnalyst()
+    result = analyst.generate_trade_proposal("TEST", {**inputs, field: missing})
+    assert result is not None
+    assert analyst.pending_proposals == [result]
+    assert result.stop_loss == baseline.stop_loss
+    assert result.take_profit == baseline.take_profit
+    assert result.size_pct == baseline.size_pct

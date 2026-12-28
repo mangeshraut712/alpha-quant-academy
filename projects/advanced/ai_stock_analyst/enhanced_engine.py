@@ -440,7 +440,7 @@ class MultiModelEngine:
         confidence = analysis['consensus']['confidence']
         
         entry_price = _finite_or_default(data.get('price'), 100)
-        atr = data.get('atr', entry_price * 0.02)
+        atr = _finite_or_default(data.get('atr'), entry_price * 0.02)
         
         # Calculate stops and targets
         stop_loss = self.risk_model.calculate_stop_loss(entry_price, direction, atr)
@@ -776,7 +776,7 @@ class EnhancedAIAnalyst:
         
         if proposal:
             # Adjust position size based on risk conditions
-            volatility = data.get('volatility', 0.02)
+            volatility = _finite_or_default(data.get('volatility'), 0.02)
             base_size = proposal.size_pct * self.risk_manager.current_capital
             adjusted_size = self.risk_manager.adjust_position_size(base_size, volatility)
             proposal.size_pct = adjusted_size / self.risk_manager.current_capital

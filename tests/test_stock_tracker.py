@@ -5,6 +5,7 @@ import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
+from unittest.mock import Mock
 
 import pytest
 
@@ -104,3 +105,36 @@ def test_explicit_zero_quote_is_not_missing():
     assert row["Current Value"] == 0.0
     assert row["Gain/Loss"] == -60.0
     assert row["Return %"] == -100.0
+
+
+def test_zero_value_skips_pie_but_shows_loss(monkeypatch):
+    tracker = _load()
+    tracker.portfolio = {"ZERO": {"shares": 2, "avg_cost": 30.0}}
+    tracker.current_prices = {"ZERO": 0.0}
+    allocation, returns = _plot_holdings(tracker, monkeypatch)
+
+    allocation.pie.assert_not_called()
+    assert "zero" in allocation.text.call_args.args[2].lower()
+    assert returns.annotate.call_args.args[0] == "-100.0%"
+
+
+def test_chart_distinguishes_zero_basis_from_break_even(monkeypatch):
+    tracker = _load()
+    tracker.portfolio = {
+        "GIFT": {"shares": 2, "avg_cost": 0.0},
+        "FLAT": {"shares": 1, "avg_cost": 10.0},
+    }
+    tracker.current_prices = {"GIFT": 12.0, "FLAT": 10.0}
+    allocation, returns = _plot_holdings(tracker, monkeypatch)
+
+    allocation.pie.assert_called_once()
+    assert [call.args[0] for call in returns.annotate.call_args_list] == ["N/A", "+0.0%"]
+
+
+def _plot_holdings(tracker, monkeypatch):
+    axes = (Mock(), Mock())
+    pyplot = Mock()
+    pyplot.subplots.return_value = (Mock(), axes)
+    monkeypatch.setattr(tracker, "plt", pyplot)
+    tracker.plot_allocation(tracker.calculate_portfolio_value())
+    return axes

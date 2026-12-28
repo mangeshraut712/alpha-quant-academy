@@ -57,7 +57,7 @@ def calculate_portfolio_value():
         cost_basis = shares * avg_cost
         current_value = shares * current_price
         gain_loss = current_value - cost_basis
-        # Keep the numeric column finite. The summary shows N/A for a zero basis.
+        # Keep the numeric column finite. The summary and chart show N/A for a zero basis.
         return_pct = (gain_loss / cost_basis) * 100 if cost_basis else 0.0
         
         data.append({
@@ -72,6 +72,12 @@ def calculate_portfolio_value():
         })
     
     return pd.DataFrame(data)
+
+
+def _return_labels(df):
+    """Show unavailable returns separately from genuine break-even returns."""
+    labels = df['Return %'].apply(lambda x: f"{x:+.1f}%")
+    return labels.mask(df['Cost Basis'] == 0, 'N/A')
 
 
 def portfolio_summary(df):
@@ -98,9 +104,8 @@ def portfolio_summary(df):
     display_df['Cost Basis'] = display_df['Cost Basis'].apply(lambda x: f"${x:,.2f}")
     display_df['Current Value'] = display_df['Current Value'].apply(lambda x: f"${x:,.2f}")
     display_df['Gain/Loss'] = display_df['Gain/Loss'].apply(lambda x: f"${x:+,.2f}")
-    display_df['Return %'] = display_df['Return %'].apply(lambda x: f"{x:+.1f}%")
-    
-    display_df.loc[df['Cost Basis'] == 0, 'Return %'] = 'N/A'
+    display_df['Return %'] = _return_labels(df)
+
     print(display_df.to_string(index=False))
 
 
@@ -109,13 +114,18 @@ def portfolio_summary(df):
 # ============================================================
 
 def plot_allocation(df):
-    """Plot portfolio allocation pie chart."""
+    """Plot allocation when the portfolio has positive value, and show holding returns."""
     _, axes = plt.subplots(1, 2, figsize=(14, 5))
     
     # Pie chart - Allocation
     colors = ['#3498db', '#e74c3c', '#2ecc71', '#f39c12', '#9b59b6']
-    axes[0].pie(df['Current Value'], labels=df['Ticker'], autopct='%1.1f%%',
-                colors=colors, startangle=90, explode=[0.02]*len(df))
+    if df['Current Value'].sum() > 0:
+        axes[0].pie(df['Current Value'], labels=df['Ticker'], autopct='%1.1f%%',
+                    colors=colors, startangle=90, explode=[0.02]*len(df))
+    else:
+        axes[0].set_axis_off()
+        axes[0].text(0.5, 0.5, 'No allocation to show at zero or negative value.',
+                     ha='center', va='center')
     axes[0].set_title('Portfolio Allocation', fontsize=14, fontweight='bold')
     
     # Bar chart - Returns
@@ -125,8 +135,8 @@ def plot_allocation(df):
     axes[1].set_ylabel('Return (%)')
     axes[1].set_title('Individual Stock Returns', fontsize=14, fontweight='bold')
     
-    for i, (ticker, ret) in enumerate(zip(df['Ticker'], df['Return %'])):
-        axes[1].annotate(f'{ret:+.1f}%', (i, ret), ha='center', 
+    for i, (ret, label) in enumerate(zip(df['Return %'], _return_labels(df))):
+        axes[1].annotate(label, (i, ret), ha='center',
                         va='bottom' if ret > 0 else 'top', fontsize=10)
     
     plt.tight_layout()

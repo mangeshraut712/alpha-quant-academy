@@ -67,7 +67,7 @@ python stock_tracker.py
 - ✅ Per-stock return analysis
 - ✅ Allocation pie chart
 - ✅ Returns bar chart
-- ✅ Value history simulation
+- ✅ The simulated 90-day history uses a fixed local seed so the chart is repeatable and leaves other NumPy simulations unchanged.
 
 ### Challenge Extensions
 - [ ] Fetch real-time prices with yfinance

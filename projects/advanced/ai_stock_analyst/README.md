@@ -52,6 +52,8 @@ The engine now tracks institutional-grade metrics:
 - **Win Rate**: Historical accuracy of consensus signals.
 - **Total P&L**: Simulated dollar performance.
 
+The simulator treats missing or nonfinite ATR and volatility as omitted inputs. An explicit zero ATR still prevents a proposal with no stop distance.
+
 ### Key Features
 
 | Feature | Description |

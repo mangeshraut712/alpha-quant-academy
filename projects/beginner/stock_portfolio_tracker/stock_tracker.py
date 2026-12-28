@@ -147,8 +147,8 @@ def plot_allocation(df):
 
 def plot_value_history():
     """Simulate and plot portfolio value history."""
-    # Generate simulated historical data
-    np.random.seed(42)
+    # Keep the original sample path without reseeding the caller’s simulations.
+    rng = np.random.RandomState(42)
     days = 90
     dates = pd.date_range(end=datetime.now(), periods=days, freq='D')
     
@@ -157,7 +157,7 @@ def plot_value_history():
     current_value = df['Current Value'].sum()
     
     # Simulate historical values (random walk backward)
-    returns = np.random.normal(0.0008, 0.012, days)[::-1]
+    returns = rng.normal(0.0008, 0.012, days)[::-1]
     values = [current_value]
     for r in returns[:-1]:
         values.append(values[-1] / (1 + r))

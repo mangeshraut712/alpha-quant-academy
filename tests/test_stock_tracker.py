@@ -7,6 +7,7 @@ from pathlib import Path
 from types import ModuleType
 from unittest.mock import Mock
 
+import numpy as np
 import pytest
 
 pd = pytest.importorskip("pandas")
@@ -144,6 +145,23 @@ def test_chart_distinguishes_zero_basis_from_break_even(monkeypatch):
 
     allocation.pie.assert_called_once()
     assert [call.args[0] for call in returns.annotate.call_args_list] == ["N/A", "+0.0%"]
+
+
+def test_plot_value_history_preserves_numpy_random_stream(monkeypatch):
+    tracker = _load()
+    pyplot = Mock()
+    pyplot.subplots.return_value = (Mock(), Mock())
+    monkeypatch.setattr(tracker, "plt", pyplot)
+
+    original_state = np.random.get_state()
+    try:
+        np.random.seed(123)
+        tracker.plot_value_history()
+        actual = np.random.random(5)
+    finally:
+        np.random.set_state(original_state)
+
+    np.testing.assert_array_equal(actual, np.random.RandomState(123).random(5))
 
 
 def _plot_holdings(tracker, monkeypatch):

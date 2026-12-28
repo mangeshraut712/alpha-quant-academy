@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronRight, CheckCircle2, FileText, Clock, Folder, ExternalLink, Sparkles } from 'lucide-react';
+import { ChevronRight, CheckCircle2, Circle, Clock, Folder, ExternalLink, Sparkles } from 'lucide-react';
 import { cn } from '../lib/utils';
 
 const CurriculumSection = ({ tracks, onToggle }) => {
@@ -121,51 +121,48 @@ const CurriculumSection = ({ tracks, onToggle }) => {
                                         className="border-t border-slate-200 dark:border-slate-700"
                                     >
                                         <div className="p-4 grid gap-2">
-                                            {track.modules.map((module, j) => (
-                                                <button
-                                                    key={j}
-                                                    onClick={() => onToggle(track.id, module.name)}
+                                            {track.modules.map((module) => (
+                                                <div
+                                                    key={module.file}
                                                     className={cn(
-                                                        "group w-full p-4 rounded-xl flex items-center gap-4 text-left transition-all",
+                                                        "flex items-center gap-2 rounded-xl p-2 sm:p-3",
                                                         module.status === 'complete'
-                                                            ? "bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800"
-                                                            : "bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 border border-transparent"
+                                                            ? "bg-emerald-50 dark:bg-emerald-950/30"
+                                                            : "bg-slate-50 dark:bg-slate-800/50"
                                                     )}
                                                 >
-                                                    <div className={cn(
-                                                        "w-8 h-8 rounded-lg flex items-center justify-center transition-all",
-                                                        module.status === 'complete'
-                                                            ? "bg-emerald-500 text-white"
-                                                            : "bg-slate-200 dark:bg-slate-700 text-slate-500 group-hover:bg-slate-300 dark:group-hover:bg-slate-600"
-                                                    )}>
-                                                        {module.status === 'complete' ? (
-                                                            <CheckCircle2 className="w-4 h-4" />
-                                                        ) : (
-                                                            <FileText className="w-4 h-4" />
-                                                        )}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <div className={cn(
-                                                            "font-medium truncate",
-                                                            module.status === 'complete' ? "text-emerald-700 dark:text-emerald-400" : "text-slate-700 dark:text-slate-300"
-                                                        )}>
-                                                            {module.name}
-                                                        </div>
-                                                        <div className="flex items-center gap-2 text-xs text-slate-500">
-                                                            <Clock className="w-3 h-3" />
-                                                            {module.duration}
-                                                        </div>
-                                                    </div>
                                                     <a
-                                                        href={`http://mybinder.org/v2/gh/mangeshraut712/alpha-quant-academy/main?urlpath=lab/tree/${module.file}`}
+                                                        href={`https://mybinder.org/v2/gh/mangeshraut712/alpha-quant-academy/main?urlpath=lab/tree/${module.file}`}
                                                         target="_blank"
                                                         rel="noopener noreferrer"
-                                                        onClick={(e) => e.stopPropagation()}
-                                                        className="hidden sm:flex items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                                                        className="min-w-0 flex-1 p-1 text-left hover:underline"
                                                     >
-                                                        Open <ExternalLink className="w-3 h-3" />
+                                                        <span className="block break-words font-medium text-slate-900 dark:text-white">
+                                                            {module.name}
+                                                        </span>
+                                                        <span className="flex flex-wrap items-center gap-1 text-xs text-slate-500">
+                                                            <Clock className="h-3 w-3" />
+                                                            {module.duration}
+                                                            <span className="ml-1 inline-flex items-center gap-1 font-medium text-blue-600 dark:text-blue-400">
+                                                                Open <ExternalLink className="h-3 w-3" />
+                                                            </span>
+                                                        </span>
                                                     </a>
-                                                </button>
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Done: ${module.name}`}
+                                                        aria-pressed={module.status === 'complete'}
+                                                        onClick={() => onToggle(track.id, module.name)}
+                                                        className="flex min-h-11 shrink-0 items-center gap-1 rounded-lg border px-2 text-xs font-medium aria-pressed:bg-emerald-700 aria-pressed:text-white"
+                                                    >
+                                                        {module.status === 'complete' ? (
+                                                            <CheckCircle2 className="h-4 w-4" />
+                                                        ) : (
+                                                            <Circle className="h-4 w-4" />
+                                                        )}
+                                                        Done
+                                                    </button>
+                                                </div>
                                             ))}
                                         </div>
                                     </motion.div>

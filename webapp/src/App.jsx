@@ -114,7 +114,7 @@ function AppContent() {
               <div className="flex-1">
                 <p className="text-xs font-bold mb-1 tracking-widest uppercase opacity-80">Getting Started</p>
                 <p className="text-base font-semibold leading-relaxed">
-                  Click any module below to mark it complete. Press <kbd className="px-1.5 py-0.5 bg-white/20 rounded text-sm font-mono">⌘K</kbd> to quickly search and navigate!
+                  Open a lesson by its title. Use Done to update your progress. Press <kbd className="px-1.5 py-0.5 bg-white/20 rounded text-sm font-mono">⌘K</kbd> to quickly search and navigate!
                 </p>
               </div>
             </div>

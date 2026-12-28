@@ -76,6 +76,15 @@ Framed captures of the live app (current UI).
 
 Open this repository in JupyterLab with Binder. The first launch builds the environment from [binder/requirements.txt](binder/requirements.txt). Download your changes before closing the temporary session.
 
+The Binder environment includes the imports for Market Data APIs, ML Fundamentals, Time Series Forecasting and Flight Data Analysis. To check the setup without fetching market data, run this in a notebook cell.
+
+```python
+import missingno
+import yfinance
+from sklearn.ensemble import RandomForestClassifier
+from statsmodels.tsa.arima.model import ARIMA
+```
+
 ### Option 2: Local Installation
 
 ```bash

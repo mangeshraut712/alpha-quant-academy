@@ -159,3 +159,93 @@ def test_nan_price_proposal_uses_the_default_price(engine):
     assert proposal.entry_price == default_proposal.entry_price == 100
     assert proposal.stop_loss == default_proposal.stop_loss
     assert proposal.take_profit == default_proposal.take_profit
+
+
+@pytest.mark.parametrize("order", ["AB", "BA"])
+def test_overlapping_trades_keep_execution_size(engine, order):
+    analyst = engine.EnhancedAIAnalyst(initial_capital=100_000)
+    proposals = {}
+    for symbol in "AB":
+        proposal = analyst.generate_trade_proposal(symbol, dict(ACTIONABLE, price=100))
+        proposal.direction = "LONG" if symbol == "A" else "SHORT"
+        proposal.size_pct = 0.25
+        assert analyst.approve_proposal(proposal.id)
+        proposals[symbol] = proposal
+
+    for symbol in order:
+        assert analyst.close_trade(proposals[symbol].id, {"A": 120, "B": 110}[symbol])
+        trade = analyst.analytics.trades[-1]
+        assert trade["size"] == pytest.approx(25_000)
+        assert trade["pnl"] == pytest.approx({"A": 5_000, "B": -2_500}[symbol])
+
+    assert analyst.risk_manager.current_capital == pytest.approx(102_500)
+
+
+@pytest.mark.parametrize("delay", [0, 6])
+def test_duration_starts_at_execution(engine, delay):
+    from datetime import timedelta
+    from unittest.mock import patch
+
+    analyst = engine.EnhancedAIAnalyst()
+    proposal = analyst.generate_trade_proposal("TEST", dict(ACTIONABLE, price=100))
+    created = proposal.created_at
+    with patch.object(engine, "datetime") as clock:
+        clock.now.return_value = created + timedelta(hours=delay)
+        assert analyst.approve_proposal(proposal.id)
+        clock.now.return_value += timedelta(hours=1)
+        assert analyst.close_trade(proposal.id, 110)
+
+    assert proposal.created_at == created
+    assert analyst.analytics.calculate_metrics().avg_trade_duration == pytest.approx(1)
+
+
+def test_execution_uses_capital_at_approval(engine):
+    analyst = engine.EnhancedAIAnalyst(initial_capital=100_000)
+    proposal = analyst.generate_trade_proposal("TEST", dict(ACTIONABLE, price=100))
+    proposal.size_pct = 0.25
+    analyst.risk_manager.cooldown_seconds = 0
+    analyst.risk_manager.record_trade(4_000)
+    assert analyst.approve_proposal(proposal.id)
+    analyst.risk_manager.record_trade(2_000)
+    assert analyst.close_trade(proposal.id, 100)
+    assert analyst.analytics.trades[-1]["size"] == pytest.approx(26_000)
+
+
+def test_pending_proposal_waits_for_cooldown_before_execution(engine):
+    from datetime import timedelta
+    from unittest.mock import patch
+
+    analyst = engine.EnhancedAIAnalyst()
+    first, waiting = [
+        analyst.generate_trade_proposal(symbol, dict(ACTIONABLE, price=100))
+        for symbol in "AB"
+    ]
+    assert analyst.approve_proposal(first.id)
+    assert analyst.close_trade(first.id, 100)
+    risk = analyst.risk_manager
+    expires = risk.last_trade_time + timedelta(seconds=risk.cooldown_seconds)
+    with patch.object(engine, "datetime") as clock:
+        clock.now.return_value = expires - timedelta(seconds=1)
+        assert not analyst.approve_proposal(waiting.id)
+        assert waiting.status == "pending"
+        assert waiting.executed_at is None
+        assert waiting.executed_size is None
+        assert analyst.pending_proposals == [waiting]
+        assert analyst.active_trades == []
+
+        clock.now.return_value = expires
+        assert analyst.approve_proposal(waiting.id)
+        assert waiting.executed_at == expires
+        assert analyst.pending_proposals == []
+        assert analyst.active_trades == [waiting]
+
+
+def test_approval_rechecks_daily_limit_even_without_cooldown(engine):
+    analyst = engine.EnhancedAIAnalyst()
+    proposal = analyst.generate_trade_proposal("TEST", dict(ACTIONABLE, price=100))
+    risk = analyst.risk_manager
+    risk.trade_count_today = risk.max_trades_per_day
+    assert not analyst.approve_proposal(proposal.id)
+    assert proposal.status == "pending"
+    assert analyst.pending_proposals == [proposal]
+    assert analyst.active_trades == []

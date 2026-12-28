@@ -62,6 +62,8 @@ class TradeProposal:
     signals: list[MarketSignal]
     status: str = 'pending'  # 'pending', 'approved', 'rejected', 'executed'
     created_at: datetime = field(default_factory=datetime.now)
+    executed_at: datetime | None = None
+    executed_size: float | None = None
 
 @dataclass
 class PerformanceMetrics:
@@ -680,11 +682,10 @@ class PerformanceAnalytics:
         # Average duration
         avg_duration = np.mean([t['duration_hours'] for t in self.trades])
         
-        # Biggest win/loss
-        pnls = [t['pnl'] for t in self.trades]
-        biggest_win = max(pnls) if pnls else 0
-        biggest_loss = min(pnls) if pnls else 0
-        
+        # Show zero when no trade qualifies as a win or loss.
+        biggest_win = max((t['pnl'] for t in self.trades if t['pnl'] > 0), default=0.0)
+        biggest_loss = min((t['pnl'] for t in self.trades if t['pnl'] < 0), default=0.0)
+
         return PerformanceMetrics(
             total_trades=total_trades,
             winning_trades=winning_trades,
@@ -788,6 +789,12 @@ class EnhancedAIAnalyst:
         """Approve and execute a trade proposal"""
         for proposal in self.pending_proposals:
             if proposal.id == proposal_id:
+                # Limits can change while a proposal waits for approval.
+                allowed, _ = self.risk_manager.check_trading_allowed()
+                if not allowed:
+                    return False
+                proposal.executed_at = datetime.now()
+                proposal.executed_size = proposal.size_pct * self.risk_manager.current_capital
                 proposal.status = 'executed'
                 self.active_trades.append(proposal)
                 self.pending_proposals.remove(proposal)
@@ -798,20 +805,18 @@ class EnhancedAIAnalyst:
         """Close an active trade and record results"""
         for trade in self.active_trades:
             if trade.id == trade_id:
-                # Calculate P&L
-                if trade.direction == 'LONG':
-                    pnl = (exit_price - trade.entry_price) * trade.size_pct * self.risk_manager.current_capital / trade.entry_price
-                else:
-                    pnl = (trade.entry_price - exit_price) * trade.size_pct * self.risk_manager.current_capital / trade.entry_price
-                
-                # Size the position on the capital it was opened with, before the P&L is booked
-                position_size = trade.size_pct * self.risk_manager.current_capital
+                # Directly constructed trades can lack an execution snapshot.
+                position_size = trade.executed_size
+                if position_size is None:
+                    position_size = trade.size_pct * self.risk_manager.current_capital
+                opened_at = trade.executed_at or trade.created_at
+                duration = (datetime.now() - opened_at).total_seconds() / 3600
 
-                # Record to risk manager
+                change = exit_price - trade.entry_price
+                if trade.direction != 'LONG':
+                    change = -change
+                pnl = change * position_size / trade.entry_price
                 self.risk_manager.record_trade(pnl)
-                
-                # Record to analytics
-                duration = (datetime.now() - trade.created_at).total_seconds() / 3600
                 self.analytics.record_trade(
                     trade.entry_price, exit_price, trade.direction,
                     position_size, duration

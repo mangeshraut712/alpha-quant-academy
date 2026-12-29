@@ -1,6 +1,7 @@
 """Generated prices and option quotes must be internally consistent."""
 
 import importlib.util
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -26,13 +27,17 @@ def _assert_ohlc_brackets_open_and_close(df):
     assert (df["High"] >= df["Low"]).all(), "High is below Low"
 
 
+def _copy_generator(project):
+    scripts = project / "scripts"
+    scripts.mkdir(parents=True)
+    (project / "data").mkdir()
+    return Path(shutil.copy2(MODULE_PATH, scripts))
+
+
 def _load(tmp_path, monkeypatch):
-    # Importing the script writes CSVs next to the working directory.
-    work = tmp_path / "scripts"
-    work.mkdir()
-    (tmp_path / "data").mkdir()
-    monkeypatch.chdir(work)
-    spec = importlib.util.spec_from_file_location("generate_sample_data_under_test", MODULE_PATH)
+    script = _copy_generator(tmp_path)
+    monkeypatch.chdir(script.parent)
+    spec = importlib.util.spec_from_file_location("generate_sample_data_under_test", script)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -47,10 +52,8 @@ def test_stock_prices_keep_high_and_low_around_open_and_close(tmp_path, monkeypa
 
 
 def test_generated_option_bid_does_not_exceed_ask(tmp_path):
-    work = tmp_path / "scripts"
-    work.mkdir()
-    (tmp_path / "data").mkdir()
-    subprocess.run([sys.executable, str(MODULE_PATH)], cwd=work, check=True)
+    script = _copy_generator(tmp_path)
+    subprocess.run([sys.executable, str(script)], cwd=script.parent, check=True)
 
     options = pd.read_csv(tmp_path / "data" / "sample_options_chain.csv")
     crossed = options.loc[options["Bid"] > options["Ask"], ["Type", "Strike", "Bid", "Ask"]]
@@ -83,3 +86,21 @@ def test_economic_indicators_cover_every_calendar_month_end(tmp_path, monkeypatc
         for year in range(2020, 2025)
         for month in range(1, 13)
     ]
+
+
+def test_root_invocation_keeps_csvs_in_the_project(tmp_path):
+    project = tmp_path / "academy"
+    script = _copy_generator(project)
+    neighbor = tmp_path / "data"
+    neighbor.mkdir()
+    sentinel = neighbor / "sample_stock_prices.csv"
+    sentinel.write_bytes(b"neighbor data\n")
+
+    subprocess.run([sys.executable, str(script)], cwd=project, check=True)
+
+    assert sentinel.read_bytes() == b"neighbor data\n"
+    assert list(neighbor.iterdir()) == [sentinel]
+    assert {path.name for path in (project / "data").glob("*.csv")} == {
+        "sample_stock_prices.csv", "sample_portfolio.csv", "financial_ratios.csv",
+        "sample_options_chain.csv", "economic_indicators.csv", "transaction_history.csv",
+    }

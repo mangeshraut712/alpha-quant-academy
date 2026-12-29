@@ -154,10 +154,11 @@ class AIStockAnalyst:
             print(f"{metric:.<40} {value}")
         
         # Dividend Information
-        if info.get('dividendYield'):
+        dividend_yield = info.get('dividendYield')
+        if pd.notna(dividend_yield):
             print("\n\n💵 DIVIDEND INFORMATION")
             print("-" * 70)
-            print(f"Dividend Yield: {self._format_percent(info.get('dividendYield'))}")
+            print(f"Dividend Yield: {self._format_percent(dividend_yield)}")
             print(f"Payout Ratio: {self._format_percent(info.get('payoutRatio'))}")
             print(f"5-Year Avg Yield: {info.get('fiveYearAvgDividendYield', 'N/A')}")
         

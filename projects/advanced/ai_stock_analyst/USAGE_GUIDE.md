@@ -6,7 +6,7 @@
 ```bash
 python ai_analyst.py --feature 1 --stock AAPL
 ```
-**Output:** Complete fundamental analysis with 30+ metrics
+**Output:** Complete fundamental analysis with 30+ metrics. The report shows a zero dividend yield as `0.00%` and skips the dividend section when the yield is missing.
 
 ---
 

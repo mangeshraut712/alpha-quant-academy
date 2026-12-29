@@ -618,8 +618,7 @@ def main():
     
     # Features that require a stock ticker
     if args.feature in [1, 2, 3, 5] and not args.stock:
-        print("❌ Error: --stock required for this feature")
-        return
+        parser.error("--stock required for this feature")
     
     if args.stock:
         analyst = AIStockAnalyst(args.stock)

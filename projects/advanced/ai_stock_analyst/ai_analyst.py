@@ -551,7 +551,13 @@ def run_risk_manager():
     print("Let's assess your risk profile and create a personalized plan.\n")
     
     # Interactive input
-    age = int(input("Enter your age: ") or "35")
+    while True:
+        answer = input("Enter your age: ")
+        try:
+            age = int(answer or "35")
+            break
+        except ValueError:
+            print("Enter your age as an integer or press Enter to use 35.")
     
     print("\nRisk Tolerance:")
     print("1. Conservative (capital preservation)")

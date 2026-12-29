@@ -1,7 +1,10 @@
 """Dashboard metrics stay finite, and generated OHLC bars stay internally consistent."""
 
 import importlib.util
+import json
 import math
+import os
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -152,6 +155,34 @@ def _assert_ohlc_brackets_open_and_close(df):
     assert not above.any(), f"{int(above.sum())} bars have High below Open or Close"
     assert not below.any(), f"{int(below.sum())} bars have Low above Open or Close"
     assert (df["High"] >= df["Low"]).all(), "High is below Low"
+
+
+def test_ticker_bars_are_stable_across_python_restarts(tmp_path):
+    script = """
+import json
+import sys
+from pathlib import Path
+from test_financial_dashboard import _load
+
+app = _load()
+bars = {ticker: app.generate_stock_data(ticker, 21).to_numpy().tolist()
+        for ticker in ("AAPL", "MSFT")}
+Path(sys.argv[1]).write_text(json.dumps(bars))
+"""
+
+    def paths(seed):
+        output = tmp_path / f"bars-{seed}.json"
+        subprocess.run(
+            [sys.executable, "-c", script, str(output)],
+            cwd=Path(__file__).parent,
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            check=True,
+        )
+        return json.loads(output.read_text())
+
+    first = paths("1")
+    assert first == paths("2")
+    assert first["AAPL"] != first["MSFT"]
 
 
 def test_generate_stock_data_preserves_numpy_random_stream():

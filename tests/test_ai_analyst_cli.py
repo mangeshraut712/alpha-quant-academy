@@ -17,11 +17,22 @@ def _run_as_script(monkeypatch, argv):
 
     calls = []
 
+    def ticker(symbol):
+        calls.append(("ticker", symbol))
+        return object()
+
+    sys.modules["yfinance"].Ticker = ticker
+
+    class StockScreener:
+        def screen_stock(self, symbol, stock):
+            calls.append(("screen", symbol))
+
     class DailyMarketBrain:
         def generate_daily_routine(self):
             calls.append("daily_brain")
 
     advanced = ModuleType("advanced_features")
+    advanced.StockScreener = StockScreener
     advanced.DailyMarketBrain = DailyMarketBrain
     monkeypatch.setitem(sys.modules, "advanced_features", advanced)
     monkeypatch.setattr(sys, "argv", ["ai_analyst.py", *argv])
@@ -40,6 +51,16 @@ def test_script_runs_daily_market_brain(monkeypatch, capsys):
     calls = _run_as_script(monkeypatch, ["--feature", "7"])
     assert calls == ["daily_brain"]
     assert "under construction" not in capsys.readouterr().out
+
+
+def test_daily_brain_ignores_stock(monkeypatch):
+    calls = _run_as_script(monkeypatch, ["--feature", "7", "--stock", "AAPL"])
+    assert calls == ["daily_brain"]
+
+
+def test_screener_creates_one_ticker(monkeypatch):
+    calls = _run_as_script(monkeypatch, ["--feature", "5", "--stock", "AAPL"])
+    assert calls == [("ticker", "AAPL"), ("screen", "AAPL")]
 
 
 @pytest.mark.parametrize("feature", ["1", "2", "3", "5"])

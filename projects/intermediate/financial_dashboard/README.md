@@ -44,7 +44,7 @@ Navigate to `http://localhost:8501`
 - **💼 Portfolio Analysis** - Allocation and performance comparison
 - **🎛️ Customizable Settings** - Period selection, indicator toggles
 
-The period selector shows the most recent 21, 63, 126 or 252 business days from the same simulated year for each ticker and the benchmark. For a given ticker and history length, simulated prices and volume repeat across Python restarts. The dates still roll forward with the business calendar.
+The period selector shows the most recent 21, 63, 126 or 252 business days from the same simulated year for each ticker and the benchmark. For a given ticker and history length, simulated prices and volume repeat across Python restarts. Each dashboard run uses the same dates for the stock and SPY, ending on the current weekday or the preceding Friday on weekends. Cached histories refresh when the local date changes.
 
 ## 🎯 Challenge Extensions
 

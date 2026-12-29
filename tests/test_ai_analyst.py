@@ -7,6 +7,7 @@ import types
 from pathlib import Path
 from types import SimpleNamespace
 
+import pandas as pd
 import pytest
 
 MODULE_PATH = (
@@ -65,6 +66,20 @@ def _analyst_with_info(info):
     analyst.ticker = "TEST"
     analyst.stock = SimpleNamespace(info=info)
     return analyst
+
+
+@pytest.mark.parametrize(
+    "value, expected", [(pd.NA, None), (None, None), (0, "0.00%"), (0.02, "2.00%")]
+)
+def test_fundamental_analysis_dividend_yield(value, expected, capsys):
+    _analyst_with_info({"dividendYield": value}).fundamental_analysis()
+
+    output = capsys.readouterr().out
+    assert "COMPETITIVE POSITION" in output
+    if expected is None:
+        assert "DIVIDEND INFORMATION" not in output
+    else:
+        assert f"Dividend Yield: {expected}" in output
 
 
 def test_fundamental_analysis_tolerates_none_yahoo_fields(capsys):

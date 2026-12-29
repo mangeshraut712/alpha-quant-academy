@@ -12,7 +12,7 @@ Features:
 6. News Impact Analyzer
 7. Daily Market Brain
 
-Usage: python ai_analyst.py --feature [1-7] --stock AAPL
+Usage: python ai_analyst.py --feature [1-7] [--stock AAPL]
 """
 
 from __future__ import annotations
@@ -604,7 +604,7 @@ def main():
     parser.add_argument('--feature', type=int, choices=range(1, 8), required=True,
                        help='Feature number (1-7)')
     parser.add_argument('--stock', type=str,
-                       help='Stock ticker symbol')
+                       help='Stock ticker symbol (required for features 1, 2, 3 and 5, ignored otherwise)')
     parser.add_argument('--period', type=str, default='6mo',
                        help='Time period for analysis')
     parser.add_argument('--strategy', type=str, default='swing',
@@ -620,7 +620,7 @@ def main():
     if args.feature in [1, 2, 3, 5] and not args.stock:
         parser.error("--stock required for this feature")
     
-    if args.stock:
+    if args.feature in (1, 2, 3):
         analyst = AIStockAnalyst(args.stock)
     
     features = {

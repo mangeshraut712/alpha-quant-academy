@@ -211,7 +211,7 @@ python ai_analyst.py --feature 1 --stock AAPL
 python enhanced_engine.py
 ```
 
-For `ai_analyst.py`, features 1, 2, 3 and 5 require `--stock`. If you omit it, the CLI writes an error to stderr and exits with status 2.
+For `ai_analyst.py`, features 1, 2, 3 and 5 require `--stock`. If you omit it, the CLI writes an error to stderr and exits with status 2. Features 4, 6 and 7 ignore `--stock`.
 
 ### Demo
 

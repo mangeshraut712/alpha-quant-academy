@@ -57,19 +57,19 @@ st.markdown("""
 
 @st.cache_data
 def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
-    """Generate synthetic stock data."""
-    np.random.seed(hash(ticker) % 2**32)
+    """Generate synthetic bars without changing NumPy's global random state."""
+    rng = np.random.RandomState(hash(ticker) % 2**32)
     
     dates = pd.date_range(end=datetime.now(), periods=days, freq='B')
     
     # Random walk with drift
-    returns = np.random.normal(0.0005, 0.02, days)
+    returns = rng.normal(0.0005, 0.02, days)
     prices = 100 * np.exp(np.cumsum(returns))
-    open_prices = prices * (1 + np.random.normal(0, 0.005, days))
+    open_prices = prices * (1 + rng.normal(0, 0.005, days))
     close = prices
     # Anchor the bar on the open and the close so neither sits outside high/low.
-    high = np.maximum(open_prices, close) * (1 + np.abs(np.random.normal(0, 0.01, days)))
-    low = np.minimum(open_prices, close) * (1 - np.abs(np.random.normal(0, 0.01, days)))
+    high = np.maximum(open_prices, close) * (1 + np.abs(rng.normal(0, 0.01, days)))
+    low = np.minimum(open_prices, close) * (1 - np.abs(rng.normal(0, 0.01, days)))
 
     # Generate OHLCV
     df = pd.DataFrame({
@@ -78,7 +78,7 @@ def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
         'High': high,
         'Low': low,
         'Close': close,
-        'Volume': np.random.randint(1000000, 10000000, days)
+        'Volume': rng.randint(1000000, 10000000, days)
     })
     
     return df.set_index('Date')

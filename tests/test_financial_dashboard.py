@@ -1,6 +1,7 @@
 """Dashboard metrics stay finite, and generated OHLC bars stay internally consistent."""
 
 import importlib.util
+import json
 import math
 import os
 import subprocess
@@ -156,26 +157,32 @@ def _assert_ohlc_brackets_open_and_close(df):
     assert (df["High"] >= df["Low"]).all(), "High is below Low"
 
 
-def test_ticker_bars_are_stable_across_python_restarts():
+def test_ticker_bars_are_stable_across_python_restarts(tmp_path):
     script = """
-import runpy
+import json
 import sys
+from pathlib import Path
+from test_financial_dashboard import _load
 
-app = runpy.run_path(sys.argv[1])["_load"]()
-for ticker in ("AAPL", "MSFT"):
-    print(app.generate_stock_data(ticker, 21).to_numpy().tolist())
+app = _load()
+bars = {ticker: app.generate_stock_data(ticker, 21).to_numpy().tolist()
+        for ticker in ("AAPL", "MSFT")}
+Path(sys.argv[1]).write_text(json.dumps(bars))
 """
 
     def paths(seed):
-        return subprocess.check_output(
-            [sys.executable, "-c", script, __file__],
+        output = tmp_path / f"bars-{seed}.json"
+        subprocess.run(
+            [sys.executable, "-c", script, str(output)],
+            cwd=Path(__file__).parent,
             env={**os.environ, "PYTHONHASHSEED": seed},
-            text=True,
-        ).splitlines()
+            check=True,
+        )
+        return json.loads(output.read_text())
 
     first = paths("1")
     assert first == paths("2")
-    assert first[0] != first[1]
+    assert first["AAPL"] != first["MSFT"]
 
 
 def test_generate_stock_data_preserves_numpy_random_stream():

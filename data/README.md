@@ -64,11 +64,10 @@ Includes: Date, Ticker, Buy/Sell, Shares, Price
 
 ## 🔄 Generating Fresh Data
 
-To create new sample datasets:
+From the repository root, run the following command to replace the six sample CSVs. The script always writes to the repository’s `data/` directory, regardless of the working directory.
 
 ```bash
-cd scripts
-python generate_sample_data.py
+python scripts/generate_sample_data.py
 ```
 
 The economic indicators file contains one observation per calendar month end from January 2020 through December 2024, including leap days.

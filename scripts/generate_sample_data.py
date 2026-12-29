@@ -5,9 +5,13 @@ This script creates realistic sample datasets for the curriculum.
 """
 
 from datetime import datetime, timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
+
+DATA_DIR = Path(__file__).resolve().parents[1] / "data"
+DATA_DIR.mkdir(exist_ok=True)
 
 np.random.seed(42)
 
@@ -53,7 +57,7 @@ def generate_stock_prices(ticker, start_date='2020-01-01', periods=1260):
 # Generate for multiple stocks
 tickers = ['AAPL', 'GOOGL', 'MSFT', 'AMZN', 'TSLA']
 all_stocks = pd.concat([generate_stock_prices(t) for t in tickers])
-all_stocks.to_csv('../data/sample_stock_prices.csv', index=False)
+all_stocks.to_csv(DATA_DIR / 'sample_stock_prices.csv', index=False)
 print("✅ Created: data/sample_stock_prices.csv")
 
 # ============================================================
@@ -68,7 +72,7 @@ portfolio_data = pd.DataFrame({
     'PurchaseDate': pd.to_datetime(['2022-01-15', '2022-02-20', '2021-11-05', '2022-03-10', 
                                      '2021-12-01', '2022-04-15', '2022-05-20'])
 })
-portfolio_data.to_csv('../data/sample_portfolio.csv', index=False)
+portfolio_data.to_csv(DATA_DIR / 'sample_portfolio.csv', index=False)
 print("✅ Created: data/sample_portfolio.csv")
 
 # ============================================================
@@ -85,7 +89,7 @@ financial_ratios = pd.DataFrame({
     'ProfitMargin': [0.256, 0.214, 0.369, 0.053, 0.152],
     'RevenueGrowth': [0.085, 0.112, 0.067, 0.095, 0.238]
 })
-financial_ratios.to_csv('../data/financial_ratios.csv', index=False)
+financial_ratios.to_csv(DATA_DIR / 'financial_ratios.csv', index=False)
 print("✅ Created: data/financial_ratios.csv")
 
 # ============================================================
@@ -121,7 +125,7 @@ for strike in strike_prices:
     })
 
 options_df = pd.DataFrame(options_data)
-options_df.to_csv('../data/sample_options_chain.csv', index=False)
+options_df.to_csv(DATA_DIR / 'sample_options_chain.csv', index=False)
 print("✅ Created: data/sample_options_chain.csv")
 
 # ============================================================
@@ -137,7 +141,7 @@ economic_data = pd.DataFrame({
     'Interest_Rate': np.maximum(0, 5 - np.linspace(0, 4, len(dates)) + np.random.normal(0, 0.2, len(dates))),
     'VIX': np.maximum(10, 20 + np.random.normal(0, 5, len(dates)))
 })
-economic_data.to_csv('../data/economic_indicators.csv', index=False)
+economic_data.to_csv(DATA_DIR / 'economic_indicators.csv', index=False)
 print("✅ Created: data/economic_indicators.csv")
 
 # ============================================================
@@ -156,7 +160,7 @@ for _ in range(100):
     })
 
 transactions_df = pd.DataFrame(transactions).sort_values('Date')
-transactions_df.to_csv('../data/transaction_history.csv', index=False)
+transactions_df.to_csv(DATA_DIR / 'transaction_history.csv', index=False)
 print("✅ Created: data/transaction_history.csv")
 
 print("\n✅ All sample datasets created successfully!")

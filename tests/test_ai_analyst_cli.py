@@ -1,10 +1,12 @@
-"""Regression test: running ai_analyst.py as a script must reach features 4-7."""
+"""Regression tests for the ai_analyst.py command line."""
 
 import importlib
 import importlib.util
 import sys
 from pathlib import Path
 from types import ModuleType
+
+import pytest
 
 MODULE_PATH = Path(__file__).resolve().parents[1] / "projects/advanced/ai_stock_analyst/ai_analyst.py"
 
@@ -39,3 +41,11 @@ def test_script_runs_daily_market_brain(monkeypatch, capsys):
     assert calls == ["daily_brain"]
     assert "under construction" not in capsys.readouterr().out
 
+
+@pytest.mark.parametrize("feature", ["1", "2", "3", "5"])
+def test_script_requires_stock(monkeypatch, capsys, feature):
+    with pytest.raises(SystemExit) as exc:
+        _run_as_script(monkeypatch, ["--feature", feature])
+
+    assert exc.value.code == 2
+    assert "--stock required for this feature" in capsys.readouterr().err

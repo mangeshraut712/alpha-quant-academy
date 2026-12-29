@@ -52,7 +52,7 @@ If you clear all holdings (`portfolio = {}`), the tracker prompts you to add a s
 
 If a ticker is missing from `current_prices` or its quote is `None`, `NaN` or `pd.NA`, the tracker uses the average cost for that holding. A quoted price of zero stays zero.
 
-If any holding has a negative value or the total is zero, the tracker shows an explanation in place of the allocation pie. It keeps the signed values and still shows the returns and history charts. The table and chart show `N/A` for a holding with no cost basis and `+0.0%` for a holding that breaks even at a positive cost.
+If any holding has a negative value or the total is zero or less, the tracker shows an explanation in place of the allocation pie. It keeps the signed values and still shows the returns and history charts. The table and chart show `N/A` for a holding with no cost basis and `+0.0%` for a holding that breaks even at a positive cost.
 
 ### 3. Run the Tracker
 

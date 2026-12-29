@@ -1,11 +1,13 @@
 """Dashboard metrics stay finite, and generated OHLC bars stay internally consistent."""
 
+import datetime
 import importlib.util
 import json
 import math
 import os
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 
@@ -35,7 +37,7 @@ class _Widget:
         return False
 
 
-def _load(period="1Y", indicators=False, portfolio=100_000, pie=None):
+def _load(period="1Y", indicators=False, portfolio=100_000, pie=None, cache=None):
     """Import the dashboard module without starting Streamlit or Plotly."""
     plotly = ModuleType("plotly")
     plotly.__path__ = []
@@ -80,7 +82,7 @@ def _load(period="1Y", indicators=False, portfolio=100_000, pie=None):
         def __getattr__(self, name):
             return _Widget()
 
-    streamlit.cache_data = cache_data
+    streamlit.cache_data = cache or cache_data
     streamlit.columns = columns
     streamlit.sidebar = _Sidebar()
     streamlit.set_page_config = _Widget()
@@ -185,6 +187,24 @@ Path(sys.argv[1]).write_text(json.dumps(bars))
     assert first["AAPL"] != first["MSFT"]
 
 
+def test_cached_bars_roll_forward_after_weekend(monkeypatch):
+    class ClockDate(datetime.date):
+        @classmethod
+        def today(cls):
+            return current
+
+    current = ClockDate(2026, 1, 4)  # Sunday
+    monkeypatch.setattr(datetime, "date", ClockDate)
+    app = _load(cache=lru_cache(maxsize=None))
+    assert app.df.index[-1] == pd.Timestamp("2026-01-02")
+
+    current = ClockDate(2026, 1, 5)
+    expected = pd.bdate_range(end=current, periods=302, name="Date")
+    for ticker in ("AAPL", "SPY"):
+        refreshed = app.generate_stock_data(ticker, 302)
+        assert refreshed.index.equals(expected)
+
+
 def test_generate_stock_data_preserves_numpy_random_stream():
     original_state = np.random.get_state()
     try:
@@ -215,10 +235,8 @@ def test_period_selection_keeps_the_same_recent_prices_and_volume(period, days):
 
     assert len(year.df) == len(year.benchmark) == 252
     for full, window in [(year.df, selected.df), (year.benchmark, selected.benchmark)]:
-        # Each uncached app import timestamps its synthetic bars independently.
-        pd.testing.assert_frame_equal(
-            window.reset_index(drop=True), full.tail(days).reset_index(drop=True)
-        )
+        pd.testing.assert_frame_equal(window, full.tail(days))
+    pd.testing.assert_index_equal(selected.df.index, selected.benchmark.index)
     assert selected.metrics["current_price"] == year.metrics["current_price"]
 
 

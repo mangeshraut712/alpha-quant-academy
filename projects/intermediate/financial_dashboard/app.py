@@ -6,7 +6,7 @@ A Streamlit-based interactive financial dashboard
 Run: streamlit run app.py
 """
 
-from datetime import datetime
+from datetime import date
 from zlib import crc32
 
 import numpy as np
@@ -56,12 +56,16 @@ st.markdown("""
 # Data Generation Functions
 # ============================================================
 
-@st.cache_data
 def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
+    return _generate_stock_data(ticker, days, date.today())
+
+
+@st.cache_data
+def _generate_stock_data(ticker: str, days: int, end_date: date) -> pd.DataFrame:
     """Generate synthetic bars without changing NumPy's global random state."""
     rng = np.random.RandomState(crc32(ticker.encode("utf-8")))
     
-    dates = pd.date_range(end=datetime.now(), periods=days, freq='B')
+    dates = pd.bdate_range(end=end_date, periods=days)
     
     # Random walk with drift
     returns = rng.normal(0.0005, 0.02, days)
@@ -169,7 +173,8 @@ st.markdown('<p class="sub-header">Simulated prices and portfolio insights</p>',
 
 # Include the previous year-end and enough bars to warm up the longest average.
 history_days = period_map["1Y"] + 50
-history = generate_stock_data(selected_ticker, history_days)
+as_of = date.today()
+history = _generate_stock_data(selected_ticker, history_days, as_of)
 df = history.tail(days)
 metrics = calculate_metrics(df)
 metrics.update(annual_statistics(history))
@@ -364,7 +369,7 @@ with col_port2:
     st.markdown("#### Performance Comparison")
     
     # Generate comparison data
-    benchmark = generate_stock_data('SPY', history_days).tail(days)
+    benchmark = _generate_stock_data('SPY', history_days, as_of).tail(days)
     
     stock_norm = df['Close'] / df['Close'].iloc[0] * 100
     bench_norm = benchmark['Close'] / benchmark['Close'].iloc[0] * 100

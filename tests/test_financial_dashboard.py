@@ -154,6 +154,20 @@ def _assert_ohlc_brackets_open_and_close(df):
     assert (df["High"] >= df["Low"]).all(), "High is below Low"
 
 
+def test_generate_stock_data_preserves_numpy_random_stream():
+    original_state = np.random.get_state()
+    try:
+        app = _load()
+        np.random.seed(123)
+        np.random.random()
+        app.generate_stock_data("TEST", days=5)
+        actual = np.random.random(5)
+    finally:
+        np.random.set_state(original_state)
+
+    np.testing.assert_array_equal(actual, np.random.RandomState(123).random(6)[1:])
+
+
 @pytest.mark.parametrize("ticker", ["AAPL", "GOOGL", "MSFT", "AMZN", "META", "TSLA", "NVDA"])
 @pytest.mark.parametrize("days", [21, 252])
 def test_generated_dashboard_bars_keep_high_and_low_around_open_and_close(ticker, days):

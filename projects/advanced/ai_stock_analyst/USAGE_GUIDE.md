@@ -33,7 +33,7 @@ python ai_analyst.py --feature 3 --stock NVDA --strategy swing --risk moderate
 python ai_analyst.py --feature 4
 ```
 **Interactive prompts for:**
-- Age
+- Age (enter an integer or press Enter for 35). Invalid input prompts you to try again.
 - Risk tolerance
 - Investment horizon
 - Goals

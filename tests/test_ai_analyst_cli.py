@@ -23,6 +23,10 @@ def _run_as_script(monkeypatch, argv):
 
     sys.modules["yfinance"].Ticker = ticker
 
+    class RiskManager:
+        def analyze_risk_profile(self, age, risk_tolerance, investment_horizon, goals):
+            calls.append(("risk", age, risk_tolerance, investment_horizon, goals))
+
     class StockScreener:
         def screen_stock(self, symbol, stock):
             calls.append(("screen", symbol))
@@ -32,6 +36,7 @@ def _run_as_script(monkeypatch, argv):
             calls.append("daily_brain")
 
     advanced = ModuleType("advanced_features")
+    advanced.RiskManager = RiskManager
     advanced.StockScreener = StockScreener
     advanced.DailyMarketBrain = DailyMarketBrain
     monkeypatch.setitem(sys.modules, "advanced_features", advanced)
@@ -70,3 +75,14 @@ def test_script_requires_stock(monkeypatch, capsys, feature):
 
     assert exc.value.code == 2
     assert "--stock required for this feature" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(("answer", "age"), [("42", 42), ("", 35)])
+def test_risk_manager_retries_invalid_age(monkeypatch, capsys, answer, age):
+    answers = iter(["oops", answer, "1", "3", "House"])
+    monkeypatch.setattr("builtins.input", lambda prompt: next(answers))
+
+    calls = _run_as_script(monkeypatch, ["--feature", "4"])
+
+    assert "Enter your age as an integer" in capsys.readouterr().out
+    assert calls == [("risk", age, "conservative", "long", "House")]

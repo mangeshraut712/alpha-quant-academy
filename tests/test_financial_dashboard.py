@@ -2,6 +2,8 @@
 
 import importlib.util
 import math
+import os
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -152,6 +154,28 @@ def _assert_ohlc_brackets_open_and_close(df):
     assert not above.any(), f"{int(above.sum())} bars have High below Open or Close"
     assert not below.any(), f"{int(below.sum())} bars have Low above Open or Close"
     assert (df["High"] >= df["Low"]).all(), "High is below Low"
+
+
+def test_ticker_bars_are_stable_across_python_restarts():
+    script = """
+import runpy
+import sys
+
+app = runpy.run_path(sys.argv[1])["_load"]()
+for ticker in ("AAPL", "MSFT"):
+    print(app.generate_stock_data(ticker, 21).to_numpy().tolist())
+"""
+
+    def paths(seed):
+        return subprocess.check_output(
+            [sys.executable, "-c", script, __file__],
+            env={**os.environ, "PYTHONHASHSEED": seed},
+            text=True,
+        ).splitlines()
+
+    first = paths("1")
+    assert first == paths("2")
+    assert first[0] != first[1]
 
 
 def test_generate_stock_data_preserves_numpy_random_stream():

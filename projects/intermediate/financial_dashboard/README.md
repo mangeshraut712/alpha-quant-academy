@@ -44,7 +44,7 @@ Navigate to `http://localhost:8501`
 - **💼 Portfolio Analysis** - Allocation and performance comparison
 - **🎛️ Customizable Settings** - Period selection, indicator toggles
 
-The period selector shows the most recent 21, 63, 126 or 252 business days from the same simulated year for each ticker and the benchmark. Switching periods keeps the latest price unchanged within the session.
+The period selector shows the most recent 21, 63, 126 or 252 business days from the same simulated year for each ticker and the benchmark. For a given ticker and history length, simulated prices and volume repeat across Python restarts. The dates still roll forward with the business calendar.
 
 ## 🎯 Challenge Extensions
 

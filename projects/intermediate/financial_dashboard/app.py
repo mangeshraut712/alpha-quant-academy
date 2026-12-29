@@ -7,6 +7,7 @@ Run: streamlit run app.py
 """
 
 from datetime import datetime
+from zlib import crc32
 
 import numpy as np
 import pandas as pd
@@ -58,7 +59,7 @@ st.markdown("""
 @st.cache_data
 def generate_stock_data(ticker: str, days: int = 252) -> pd.DataFrame:
     """Generate synthetic bars without changing NumPy's global random state."""
-    rng = np.random.RandomState(hash(ticker) % 2**32)
+    rng = np.random.RandomState(crc32(ticker.encode("utf-8")))
     
     dates = pd.date_range(end=datetime.now(), periods=days, freq='B')
     
